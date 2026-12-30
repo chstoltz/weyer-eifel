@@ -1,0 +1,45 @@
+# Technik
+
+Android-App in Kotlin mit Jetpack Compose, ein Modul (`app`), Paket `de.weyer_eifel.app`, ab Android 12 (API 31). Ohne Google-Play-Dienste.
+
+## Woher die Inhalte kommen
+
+Die App hat keinen eigenen Server. Sie liest die öffentliche Internetseite:
+
+| Inhalt | Quelle | Code |
+|---|---|---|
+| Aktuelles | RSS-Feed `index.php?format=feed&type=rss` | `data/Feed.kt` |
+| Termine | Liste des Joomla Event Managers unter `index.php/termine` (schema.org-Angaben) | `data/Events.kt` |
+| Seiten | Inhalt aus `#sp-component` bzw. `articleBody`, bereinigt | `data/Page.kt` |
+| Bereiche | Hauptmenü `#sp-menu` der Startseite | `data/Menu.kt` |
+
+`data/Store.kt` ruft nur Adressen von weyer-eifel.de ab und legt jede Antwort auf dem Gerät ab: Die App zeigt sofort den letzten Stand
+und holt danach den neuen. Ändert die Internetseite ihren Aufbau, sind die vier Dateien oben anzupassen; die Tests in
+`app/src/test` bilden den Aufbau mit erfundenen Beispielen nach.
+
+Mit Zugang zur Joomla-Verwaltung lassen sich Push-Mitteilungen und eine feste Termin-Schnittstelle ergänzen.
+
+## Seitenanzeige
+
+Seiten erscheinen im Leser (`ui/Reader.kt`): ein WebView ohne JavaScript mit strenger Content-Security-Policy, der nur Bilder über
+HTTPS lädt. Skripte, Formulare und Einbettungen werden entfernt; an Stelle fremder Einbettungen steht ein Verweis, den erst nach
+Rückfrage der Browser öffnet. Verweise auf weyer-eifel.de bleiben in der App, Bilder öffnen die Bildansicht.
+
+## QR-Codes
+
+`ui/Scanner.kt` liest Codes mit CameraX und ZXing auf dem Gerät. `data/Site.kt` entscheidet: Seite von Weyer → Leser; Startseite
+(dieser Code steht auf allen Tafeln des Geschichtspfads) → Übersicht des Geschichtspfads; fremde Adresse → Rückfrage; sonst Text.
+
+## Karte
+
+`app/src/main/assets/karte.json` ist ein Auszug aus OpenStreetMap, erzeugt mit `tools/karte.py` (Lagen in Metern um die Ortsmitte).
+`ui/Map.kt` zeichnet ihn selbst; es werden keine Kacheln geladen. `orte.json` enthält die Tafeln des Geschichtspfads und die Stände des
+Dorftrödels; beide Lagen sind aus den veröffentlichten Karten der Internetseite abgeleitet (etwa 20 m genau).
+
+    tools/karte.py        # Karte neu aus OpenStreetMap holen
+
+## Bauen und veröffentlichen
+
+Gebaut wird im Forgejo-Runner (`.forgejo/workflows/ablauf.yml`, `.forgejo/ablauf.sh`): Jeder Push läuft durch Tests, Lint und den
+Release-Bau. Eine Marke `v<RELEASE>` signiert die APK mit dem Schlüssel aus den Secrets und legt sie in Forgejo als Veröffentlichung ab
+(`tools/release.sh`). Die Fassung steht in `RELEASE` (`JJJJ.MM.X.Y`, X Funktionen, Y Fehlerbehebungen); daraus entsteht der Versionscode.

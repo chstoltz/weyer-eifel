@@ -1,0 +1,8 @@
+AndroidX (Compose, Activity, Lifecycle, Core, WorkManager, CameraX) – Apache License 2.0 – The Android Open Source Project
+Material Icons – Apache License 2.0 – Google
+Kotlin und kotlinx.coroutines – Apache License 2.0 – JetBrains
+OkHttp und Okio – Apache License 2.0 – Square
+Coil – Apache License 2.0 – Coil Contributors
+ZXing – Apache License 2.0 – ZXing authors
+jsoup – MIT License – Jonathan Hedley
+Kartendaten – Open Database License (ODbL) – OpenStreetMap-Mitwirkende

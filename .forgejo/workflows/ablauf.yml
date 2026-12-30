@@ -1,0 +1,31 @@
+# Läuft auf dem Forgejo-Runner. Jeder Push wird geprüft (Tests, Lint, Release-Bau); eine Marke v<RELEASE> signiert die App und legt sie als Veröffentlichung ab:
+#   git tag v$(cat RELEASE) && git push forgejo v$(cat RELEASE)
+# Was geschieht, steht in .forgejo/ablauf.sh; gemeinsame Bausteine: Projekt ERPel.Werkzeuge, runner/
+name: Prüfen und veröffentlichen
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+jobs:
+  bauen:
+    runs-on: docker
+    timeout-minutes: 60
+    container:
+      image: dev.nw20.de/chrsto/erpel-android:trixie-2
+      options: --memory 6g --memory-swap 6g
+    defaults: { run: { shell: bash } }
+    steps:
+      - name: Projekt holen
+        env: { TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          mkdir -p /w && git clone -q --depth 1 "$GITHUB_SERVER_URL/chrsto/ERPel.Werkzeuge.git" /w/ERPel.Werkzeuge
+          bash /w/ERPel.Werkzeuge/runner/start.sh
+      - name: Prüfen
+        run: cd /w/${GITHUB_REPOSITORY#*/} && bash .forgejo/ablauf.sh pruefen
+      - name: Signieren und veröffentlichen
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cd /w/${GITHUB_REPOSITORY#*/} && bash .forgejo/ablauf.sh veroeffentlichen
