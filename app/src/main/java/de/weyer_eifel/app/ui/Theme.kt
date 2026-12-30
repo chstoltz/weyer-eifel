@@ -9,24 +9,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import de.weyer_eifel.app.data.PageColors
 
-/** Grün der Eifelwiesen, dazu das Rot aus dem Ortswappen als Akzent. */
+/** Farben des Ortswappens: Blau und Rot auf Weiß, in den Flächen als Pastelltöne. */
 private val light = lightColorScheme(
-    primary = Color(0xFF2F6B3F), onPrimary = Color.White, primaryContainer = Color(0xFFD5EBCB), onPrimaryContainer = Color(0xFF0F2A17),
-    secondary = Color(0xFF55624F), onSecondary = Color.White, secondaryContainer = Color(0xFFE2EBD9), onSecondaryContainer = Color(0xFF1B2418),
-    tertiary = Color(0xFFA8322A), onTertiary = Color.White, tertiaryContainer = Color(0xFFFFDAD5), onTertiaryContainer = Color(0xFF410001),
-    background = Color(0xFFFBFDF7), onBackground = Color(0xFF1A1C19), surface = Color(0xFFFBFDF7), onSurface = Color(0xFF1A1C19),
-    surfaceVariant = Color(0xFFE7EDE0), onSurfaceVariant = Color(0xFF475043), surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF5F8F0),
-    surfaceContainer = Color(0xFFF0F4EA), surfaceContainerHigh = Color(0xFFEAEFE4), surfaceContainerHighest = Color(0xFFE4EADE),
-    outline = Color(0xFF778072), outlineVariant = Color(0xFFD3DACC), error = Color(0xFFBA1A1A), surfaceTint = Color.Transparent)
+    primary = Color(0xFF0A4190), onPrimary = Color.White, primaryContainer = Color(0xFFDCE6F7), onPrimaryContainer = Color(0xFF05234F),
+    secondary = Color(0xFF52607A), onSecondary = Color.White, secondaryContainer = Color(0xFFE3E9F4), onSecondaryContainer = Color(0xFF18243A),
+    tertiary = Color(0xFFB22222), onTertiary = Color.White, tertiaryContainer = Color(0xFFFBDDDB), onTertiaryContainer = Color(0xFF4A0A0A),
+    background = Color(0xFFFCFCFF), onBackground = Color(0xFF1A1C20), surface = Color(0xFFFCFCFF), onSurface = Color(0xFF1A1C20),
+    surfaceVariant = Color(0xFFE4E8F1), onSurfaceVariant = Color(0xFF444A57), surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF6F8FC),
+    surfaceContainer = Color(0xFFF0F3FA), surfaceContainerHigh = Color(0xFFE9EDF6), surfaceContainerHighest = Color(0xFFE2E7F2),
+    outline = Color(0xFF747B8A), outlineVariant = Color(0xFFD0D6E3), error = Color(0xFFBA1A1A), surfaceTint = Color.Transparent)
 
 private val dark = darkColorScheme(
-    primary = Color(0xFF9DD49A), onPrimary = Color(0xFF05391A), primaryContainer = Color(0xFF1F5230), onPrimaryContainer = Color(0xFFD5EBCB),
-    secondary = Color(0xFFBCCBB3), onSecondary = Color(0xFF273423), secondaryContainer = Color(0xFF3D4B38), onSecondaryContainer = Color(0xFFE2EBD9),
-    tertiary = Color(0xFFFFB4AA), onTertiary = Color(0xFF690004), tertiaryContainer = Color(0xFF871F18), onTertiaryContainer = Color(0xFFFFDAD5),
-    background = Color(0xFF11140F), onBackground = Color(0xFFE1E4DB), surface = Color(0xFF11140F), onSurface = Color(0xFFE1E4DB),
-    surfaceVariant = Color(0xFF2B3228), onSurfaceVariant = Color(0xFFC0C9B9), surfaceContainerLowest = Color(0xFF0C0F0A), surfaceContainerLow = Color(0xFF191D17),
-    surfaceContainer = Color(0xFF1D211B), surfaceContainerHigh = Color(0xFF272B25), surfaceContainerHighest = Color(0xFF32362F),
-    outline = Color(0xFF8A9384), outlineVariant = Color(0xFF41493D), error = Color(0xFFFFB4AB), surfaceTint = Color.Transparent)
+    primary = Color(0xFFABC7FF), onPrimary = Color(0xFF062B63), primaryContainer = Color(0xFF1B3F7A), onPrimaryContainer = Color(0xFFDCE6F7),
+    secondary = Color(0xFFBAC6DD), onSecondary = Color(0xFF243044), secondaryContainer = Color(0xFF3A475C), onSecondaryContainer = Color(0xFFE3E9F4),
+    tertiary = Color(0xFFFFB3AC), onTertiary = Color(0xFF680A0A), tertiaryContainer = Color(0xFF8A1919), onTertiaryContainer = Color(0xFFFBDDDB),
+    background = Color(0xFF111318), onBackground = Color(0xFFE2E3EA), surface = Color(0xFF111318), onSurface = Color(0xFFE2E3EA),
+    surfaceVariant = Color(0xFF2A2F3A), onSurfaceVariant = Color(0xFFC1C7D5), surfaceContainerLowest = Color(0xFF0C0E12), surfaceContainerLow = Color(0xFF191C22),
+    surfaceContainer = Color(0xFF1D2027), surfaceContainerHigh = Color(0xFF272B33), surfaceContainerHighest = Color(0xFF32363F),
+    outline = Color(0xFF8B92A1), outlineVariant = Color(0xFF414856), error = Color(0xFFFFB4AB), surfaceTint = Color.Transparent)
 
 @Composable
 fun WeyerTheme(content: @Composable () -> Unit) {

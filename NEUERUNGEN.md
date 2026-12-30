@@ -1,1 +1,1 @@
-Service ohne den Bereich „Im Notfall“; Registrierungsdatei für die Entwicklerprüfung von Google liegt bei; Lizenzhinweis nach Abschnitt 7(b) der AGPL und Verweis auf den Quelltext unter „Über die App“.
+Farben und App-Zeichen nach dem Wappen von Weyer (Blau, Rot, Weiß); die App hält sich selbst aktuell (neue Fassungen von GitHub); Mitteilungen über Neuigkeiten vorbereitet (UnifiedPush oder Google-Dienste); Service ohne „Im Notfall“; Lizenzhinweis nach Abschnitt 7(b) der AGPL.

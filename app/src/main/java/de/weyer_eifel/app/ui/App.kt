@@ -43,6 +43,7 @@ import de.weyer_eifel.app.data.Pages
 import de.weyer_eifel.app.data.ScanTarget
 import de.weyer_eifel.app.data.Site
 import de.weyer_eifel.app.data.Store
+import de.weyer_eifel.app.work.Updater
 
 /** Was über den vier Reitern geöffnet sein kann. */
 sealed interface Screen {
@@ -113,6 +114,8 @@ fun App(store: Store, link: String?, start: (Nav) -> Unit = {}, onLinkOpened: ()
     LaunchedEffect(Unit) { nav.tab = Tab.valueOf(tabName) }
     LaunchedEffect(nav.tab) { tabName = nav.tab.name }
     LaunchedEffect(link) { if (link != null) { nav.link(link); onLinkOpened() } }
+    // Einmal am Tag nach einer neuen Fassung sehen; ohne Netz bleibt es still
+    LaunchedEffect(Unit) { runCatching { Updater.check(context) } }
     BackHandler(nav.stack.isNotEmpty()) { nav.back() }
     BackHandler(nav.stack.isEmpty() && nav.tab != Tab.News) { nav.tab = Tab.News }
 

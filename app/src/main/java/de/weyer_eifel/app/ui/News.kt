@@ -60,6 +60,7 @@ fun News(store: Store, nav: Nav) {
         is Load.Ready -> PullToRefreshBox(isRefreshing = state.refreshing && reload > 0, onRefresh = { reload++ }, modifier = Modifier.fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (state.offline) item { OfflineNote(state.time) }
+                item { UpdateCard(always = false, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) }
                 if (next != null) item { NextEvent(next) { nav.tab = Tab.Dates } }
                 if (state.value.isEmpty()) item { Text("Zurzeit gibt es keine Meldungen.", Modifier.padding(24.dp)) }
                 items(state.value, key = { it.link }) { post -> PostCard(post) { nav.link(post.link) } }

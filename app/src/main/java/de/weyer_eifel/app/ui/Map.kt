@@ -95,7 +95,7 @@ enum class Kind(val label: String, val radius: Float) {
         Bench -> Color(0xFF8D5A2B)
         Rest -> Color(0xFF2E7D32)
         View -> Color(0xFF6A4FB3)
-        Parking -> Color(0xFF1565C0)
+        Parking -> Color(0xFF546E7A)
     }
 }
 

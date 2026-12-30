@@ -39,6 +39,8 @@ class ScreensTest {
     @Before fun daten() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         store = Store(context)
+        // Als wäre gerade nach einer neuen Fassung gesehen worden: Der Test ruft nichts ab
+        context.getSharedPreferences("weyer", Context.MODE_PRIVATE).edit().putLong("update-geprueft", System.currentTimeMillis()).commit()
         val day = LocalDate.now()
         fun date(plus: Long) = day.plusDays(plus).format(DateTimeFormatter.ISO_LOCAL_DATE)
         store.put(Site.FEED, """<?xml version="1.0" encoding="utf-8"?><rss version="2.0"><channel>

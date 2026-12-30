@@ -38,8 +38,23 @@ Dorftrödels; beide Lagen sind aus den veröffentlichten Karten der Internetseit
 
     tools/karte.py        # Karte neu aus OpenStreetMap holen
 
+## Aktualisierung
+
+`work/Updater.kt` fragt höchstens einmal am Tag `releases/latest` des GitHub-Repositorys ab, vergleicht den Versionscode, lädt die APK,
+prüft Prüfsumme, Paketname und Signatur und übergibt sie dem Paketinstaller von Android. Geladen wird nur aus dem eigenen Repository.
+Bei GitHub darf die Veröffentlichung deshalb keine Vorabversion sein (`tools/github.sh`).
+
+## Mitteilungen (vorbereitet)
+
+`work/Push.kt` empfängt über UnifiedPush: eine Push-App wie Sunup oder ntfy oder – eingebaut – die Google-Dienste (FCM ohne
+Firebase-Projekt). Eine Mitteilung ist JSON mit `title`, `body` und `url` (nur Seiten von weyer-eifel.de). Es fehlt der Versender:
+Er liefert den öffentlichen VAPID-Schlüssel (`Push.VAPID`) und nimmt die Empfangsadressen entgegen (`Push.SERVER`). Bis dahin lässt
+sich der Empfang mit ntfy und der „Testadresse“ unter „Über die App“ ausprobieren:
+
+    curl -d '{"title":"Test","body":"Hallo Weyer"}' <Testadresse>
+
 ## Bauen und veröffentlichen
 
 Gebaut wird im Forgejo-Runner (`.forgejo/workflows/ablauf.yml`, `.forgejo/ablauf.sh`): Jeder Push läuft durch Tests, Lint und den
 Release-Bau. Eine Marke `v<RELEASE>` signiert die APK mit dem Schlüssel aus den Secrets und legt sie in Forgejo als Veröffentlichung ab
-(`tools/release.sh`). Die Fassung steht in `RELEASE` (`JJJJ.MM.X.Y`, X Funktionen, Y Fehlerbehebungen); daraus entsteht der Versionscode.
+(`tools/release.sh`). Danach bringt `tools/github.sh` Stand und APK nach GitHub. Die Fassung steht in `RELEASE` (`JJJJ.MM.X.Y`, X Funktionen, Y Fehlerbehebungen); daraus entsteht der Versionscode.

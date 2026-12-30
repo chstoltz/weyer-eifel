@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash">#FBFDF7</color>
-    <color name="icon_bg">#2F6B3F</color>
-    <color name="accent">#2F6B3F</color>
+    <color name="splash">#FCFCFF</color>
+    <color name="icon_bg">#EAF0FA</color>
+    <color name="accent">#0A4190</color>
     <style name="Theme.Weyer" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowSplashScreenBackground">@color/splash</item>
         <item name="android:windowBackground">@color/splash</item>

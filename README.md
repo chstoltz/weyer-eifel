@@ -15,10 +15,15 @@ Alles aus [weyer-eifel.de](https://www.weyer-eifel.de) in der Hosentasche – f�
 
 Die Bilder zeigen erfundene Meldungen und Termine.
 
+Mitteilungen über Neuigkeiten sind vorbereitet (UnifiedPush, z. B. Sunup oder ntfy, oder die Google-Dienste).
+
 Die App kommt ohne Konto, ohne Werbung und ohne Auswertung der Nutzung aus. Was einmal geladen wurde, bleibt auch ohne Netz lesbar.
 Inhalte fremder Dienste (Karten, Videos, Wetter) lädt sie nie von selbst.
 
-Für Android ab Version 12. Installiert wird die APK von Hand (Side-Loading).
+Für Android ab Version 12. Die APK gibt es unter [Releases](https://github.com/chstoltz/weyer-eifel/releases/latest); installiert wird sie von Hand
+(Side-Loading). Danach hält sich die App selbst aktuell: Sie fragt einmal am Tag nach einer neuen Fassung und installiert sie auf Wunsch.
+
+Eine Fassung für das iPhone ist in Arbeit (Ordner `ios/`).
 
 Wie die App aufgebaut ist und wie sie gebaut wird, steht in [docs/TECHNIK.md](docs/TECHNIK.md).
 

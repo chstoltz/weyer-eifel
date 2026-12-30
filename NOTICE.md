@@ -4,7 +4,7 @@ Die App „Weyer“ ist freie Software unter der GNU Affero General Public Licen
 (AGPL-3.0-or-later), siehe [LICENSE](LICENSE). Sie wird ohne jede Gewährleistung bereitgestellt.
 
 Wer die App weitergibt, muss den Empfänger:innen den Quelltext dieser Fassung zugänglich machen.
-Quelltext: <https://dev.nw20.de/chrsto/weyer-eifel>
+Quelltext: <https://dev.nw20.de/chrsto/weyer-eifel> und <https://github.com/chstoltz/weyer-eifel>
 
 ## Zusätzliche Bedingung nach Abschnitt 7(b) der AGPL
 
@@ -20,7 +20,8 @@ Programm anzeigt (hier: „Über die App“), und in den Begleitunterlagen.
 ## Inhalte
 
 Texte, Bilder und Termine stammen von [weyer-eifel.de](https://www.weyer-eifel.de) und werden zur Laufzeit von dort geladen; sie gehören
-nicht zu diesem Projekt und stehen nicht unter der AGPL. Das Ortswappen wird nicht verwendet.
+nicht zu diesem Projekt und stehen nicht unter der AGPL. Das Wappen von Weyer (App-Zeichen, `ic_foreground.png`, `ic_mono.png`) gehört
+dem Ort und steht ebenfalls nicht unter der AGPL.
 
 ## Mitgelieferte Daten
 
@@ -31,4 +32,4 @@ nicht zu diesem Projekt und stehen nicht unter der AGPL. Das Ortswappen wird nic
 
 ## Bibliotheken
 
-Siehe `app/src/main/assets/lizenzen.txt` (Apache License 2.0: AndroidX, Material Icons, Kotlin, OkHttp, Coil, ZXing; MIT: jsoup).
+Siehe `app/src/main/assets/lizenzen.txt` (Apache License 2.0: AndroidX, Material Icons, Kotlin, OkHttp, Coil, ZXing, UnifiedPush, Firebase Cloud Messaging; MIT: jsoup).

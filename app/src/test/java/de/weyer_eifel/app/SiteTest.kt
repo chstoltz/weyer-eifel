@@ -4,6 +4,10 @@ import de.weyer_eifel.app.data.Distance
 import de.weyer_eifel.app.data.Projection
 import de.weyer_eifel.app.data.ScanTarget
 import de.weyer_eifel.app.data.Site
+import de.weyer_eifel.app.work.Push
+import de.weyer_eifel.app.work.PushNote
+import de.weyer_eifel.app.work.Updater
+import de.weyer_eifel.app.work.Version
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -50,6 +54,38 @@ class SiteTest {
         assertEquals(ScanTarget.Foreign("https://www.example.org"), ScanTarget.of("www.example.org"))
         assertEquals(ScanTarget.Text("WIFI:S:Beispiel;;"), ScanTarget.of("WIFI:S:Beispiel;;"))
         assertEquals(ScanTarget.Text("https://example.org/a b"), ScanTarget.of("https://example.org/a b"))
+    }
+
+    @Test fun fassungen() {
+        assertEquals(BuildConfig.VERSION_CODE, Version.code(BuildConfig.VERSION_NAME))
+        assertEquals(261200000, Version.code("2026.12-beta"))
+        assertEquals(261200001, Version.code("v2026.12"))
+        assertEquals(261200102, Version.code("2026.12.1.1-beta"))
+        assertTrue(Version.code("2027.01")!! > Version.code("2026.12.999.49")!!)
+        assertNull(Version.code("neu"))
+        val json = """{"tag_name":"v2027.01.2","body":" Neu: Beispiel ","assets":[{"name":"quelle.zip","browser_download_url":"https://github.com/chstoltz/weyer-eifel/releases/download/v2027.01.2/quelle.zip"},
+            {"name":"weyer-2027.01.2.apk","size":4100000,"digest":"sha256:ABCDEF","browser_download_url":"https://github.com/chstoltz/weyer-eifel/releases/download/v2027.01.2/weyer-2027.01.2.apk"}]}"""
+        val r = Updater.parse(json)!!
+        assertEquals("2027.01.2", r.name)
+        assertEquals(270100201, r.code)
+        assertEquals("abcdef", r.sha256)
+        assertEquals("Neu: Beispiel", r.notes)
+        assertTrue(Updater.isNewer(r, 261200000))
+        assertFalse(Updater.isNewer(r, 270100201))
+        assertFalse(Updater.isNewer(null, 1))
+        assertNull(Updater.parse(json.replace("github.com/chstoltz/weyer-eifel", "example.org/x/y")))
+        assertNull(Updater.parse("""{"tag_name":"v2027.01","assets":[]}"""))
+        assertNull(Updater.parse(""))
+    }
+
+    @Test fun mitteilungen() {
+        val n = Push.parse("""{"title":" Dorffest ","body":"Am Samstag","url":"http://weyer-eifel.de/index.php/x"}""")!!
+        assertEquals(PushNote("Dorffest", "Am Samstag", "https://weyer-eifel.de/index.php/x"), n)
+        assertNull(Push.parse("""{"title":"A","url":"https://example.org/"}""")!!.url)
+        assertNull(Push.parse("""{"body":"ohne Titel"}"""))
+        assertNull(Push.parse("kein JSON"))
+        assertEquals(listOf("a.b"), Push.options("de.weyer", listOf("a.b", "de.weyer"), ""))
+        assertEquals(listOf("a.b", "de.weyer"), Push.options("de.weyer", listOf("a.b", "de.weyer"), "schluessel"))
     }
 
     @Test fun lageUndEntfernung() {
