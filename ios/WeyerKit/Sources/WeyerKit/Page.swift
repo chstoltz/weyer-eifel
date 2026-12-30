@@ -46,14 +46,16 @@ public enum Pages {
         try links(root, url)
         for e in try root.getAllElements().array() {
             for key in e.getAttributes()?.asList().map({ $0.getKey() }) ?? [] {
-                let own = key == "class" && (try e.className()).hasPrefix("x-")
+                let own = try key == "class" && e.className().hasPrefix("x-")
                 if !keep.contains(key) && !own { try e.removeAttr(key) }
             }
         }
         for table in try root.select("table").array() where !table.parents().array().contains(where: { $0.tagName() == "table" }) {
             try table.wrap("<div class=\"x-scroll\"></div>")
         }
-        for p in try root.select("p, div, span").array() where p.children().array().isEmpty && (try p.text()).trimmed.isEmpty { try p.remove() }
+        for p in try root.select("p, div, span").array() where p.children().array().isEmpty {
+            if try p.text().trimmed.isEmpty { try p.remove() }
+        }
         return Page(title: title, body: try root.html())
     }
 
@@ -76,7 +78,7 @@ public enum Pages {
                 guard let full = Site.absolute(try a.attr("href"), base: url) else { continue }
                 let img = try a.select("img").first()
                 let wide = (try img?.attr("srcset") ?? "").split(separator: ",").map { $0.trimmed }.first { $0.hasSuffix(" 400w") }
-                let preview = wide.flatMap { $0.split(separator: " ").first.map(String.init) } ?? (try img?.attr("src") ?? "")
+                let preview = try wide.flatMap { $0.split(separator: " ").first.map(String.init) } ?? img?.attr("src") ?? ""
                 let small = Site.absolute(preview, base: url) ?? full
                 let caption = (try img?.attr("alt") ?? "").trimmed
                 let summary = (try a.parent()?.select(".sigplus-summary").first()?.text() ?? "").trimmed

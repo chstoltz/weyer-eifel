@@ -9,8 +9,8 @@ pruefen)
   ;;
 ios)
   # Die App selbst lässt sich nur mit Xcode bauen (GitHub); hier laufen die Logik und die Syntax der Oberfläche
-  schritt "Logik (WeyerKit)" swift test --package-path ios/WeyerKit
   schritt "Oberfläche (Syntax)" bash -c 'swiftc -frontend -parse $(find ios/App -name "*.swift")'
+  schritt "Logik (WeyerKit)" swift test --package-path ios/WeyerKit
   ;;
 veroeffentlichen)
   marke_pruefen
