@@ -346,7 +346,7 @@ private fun MapView(map: MapData, markers: List<Marker>, selected: Marker?, me: 
                 val at = camera.screen(label.spot)
                 if (at.x < -100 || at.y < -100 || at.x > size.width + 100 || at.y > size.height + 100) continue
                 canvas.nativeCanvas.save()
-                canvas.nativeCanvas.rotate(-label.angle, at.x, at.y)
+                canvas.nativeCanvas.rotate(label.angle, at.x, at.y)
                 text.style = Paint.Style.STROKE; text.strokeWidth = 3f * density; text.color = colors.land.toArgb()
                 canvas.nativeCanvas.drawText(label.name, at.x, at.y + 4f * density, text)
                 text.style = Paint.Style.FILL; text.color = colors.label.toArgb()
