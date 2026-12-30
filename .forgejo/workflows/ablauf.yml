@@ -22,6 +22,14 @@ jobs:
           bash /w/ERPel.Werkzeuge/runner/start.sh
       - name: Prüfen
         run: cd /w/${GITHUB_REPOSITORY#*/} && bash .forgejo/ablauf.sh pruefen
+      - name: Bildschirmfotos aufbewahren
+        if: always()
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: bilder
+          path: /w/weyer-eifel/app/build/bilder
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Signieren und veröffentlichen
         if: startsWith(github.ref, 'refs/tags/v')
         env:

@@ -55,6 +55,9 @@ class Store(private val context: Context) {
         }
     }
 
+    /** Einen Stand ablegen, als wäre er gerade geladen worden (Bildschirmfoto-Tests). */
+    internal fun put(url: String, text: String) = file(url).writeText(text)
+
     // --- kleine Merkzettel auf dem Gerät ---
 
     fun strings(key: String): Set<String> = prefs.getStringSet(key, emptySet()).orEmpty().toSet()

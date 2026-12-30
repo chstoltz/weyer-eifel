@@ -54,6 +54,11 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true                       // Bildschirmfotos (Robolectric) brauchen Ressourcen und assets
+        unitTests.all {
+            it.systemProperty("roborazzi.test.record", "true")           // ScreensTest schreibt die Bilder nach app/build/bilder
+            it.maxHeapSize = "1536m"
+        }
     }
     lint {
         abortOnError = true
@@ -84,4 +89,11 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
+    // Bildschirmfotos der Oberfläche ohne Gerät
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.85.0")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.85.0")
+    testImplementation(platform("androidx.compose:compose-bom:2026.12.00"))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

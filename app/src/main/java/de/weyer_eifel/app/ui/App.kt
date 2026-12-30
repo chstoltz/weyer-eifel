@@ -106,10 +106,10 @@ class Nav(private val context: Context) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(store: Store, link: String?, onLinkOpened: () -> Unit) {
+fun App(store: Store, link: String?, start: (Nav) -> Unit = {}, onLinkOpened: () -> Unit) {
     val context = LocalContext.current
-    val nav = remember { Nav(context) }
-    var tabName by rememberSaveable { mutableStateOf(Tab.News.name) }
+    val nav = remember { Nav(context).also(start) }
+    var tabName by rememberSaveable { mutableStateOf(nav.tab.name) }
     LaunchedEffect(Unit) { nav.tab = Tab.valueOf(tabName) }
     LaunchedEffect(nav.tab) { tabName = nav.tab.name }
     LaunchedEffect(link) { if (link != null) { nav.link(link); onLinkOpened() } }
