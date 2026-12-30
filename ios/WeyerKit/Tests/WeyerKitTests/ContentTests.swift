@@ -114,7 +114,7 @@ final class ContentTests: XCTestCase {
             XCTAssertFalse(b.contains(gone), "\(gone) in \(b)")
         }
         XCTAssertTrue(b.contains(#"<a href="https://weyer-eifel.de/index.php/ort/zwei">weiter</a>"#), b)
-        XCTAssertTrue(b.contains(#"<a href="https://weyer-eifel.de/images/a.jpg" class="x-bild"><img src="https://weyer-eifel.de/images/a.jpg" loading="lazy"></a>"#), b)
+        XCTAssertTrue(b.contains(#"<a href="https://weyer-eifel.de/images/a.jpg" class="x-bild"><img src="https://weyer-eifel.de/images/a.jpg" loading="lazy" /></a>"#), b)
         XCTAssertTrue(b.contains(#"<a href="mailto:post@example.org">post@example.org</a>"#), b)
         XCTAssertTrue(b.contains("https://weyer-eifel.de/administrator/cache/preview/g.jpg"), b)
         XCTAssertTrue(b.contains(#"href="https://weyer-eifel.de/images/g/Platz.jpg""#), b)
