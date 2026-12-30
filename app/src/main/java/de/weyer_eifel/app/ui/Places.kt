@@ -14,7 +14,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Chair
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -93,10 +92,7 @@ fun SectionList(section: Screen.Section, nav: Nav) = Page {
 /** Service: das Praktische für den Alltag im Ort. */
 @Composable
 fun Service(nav: Nav) {
-    val context = LocalContext.current
     Page {
-        Section("Im Notfall")
-        Tile(Icons.Filled.Call, "Notruf 112", "Feuerwehr und Rettungsdienst – öffnet die Telefon-App", tint = MaterialTheme.colorScheme.tertiary) { context.view("tel:112", android.content.Intent.ACTION_DIAL) }
         Section("Alltag")
         Tile(Icons.Filled.DeleteSweep, "Abfallentsorgung", "Abfuhrtermine und Abfallkalender") { nav.link("$P/aktuelles/abfallentsorgung") }
         Tile(Icons.Filled.DirectionsBus, "Busfahrplan", "Linien und TaxiBusPlus") { nav.link("$P/aktuelles/busfahrplan") }

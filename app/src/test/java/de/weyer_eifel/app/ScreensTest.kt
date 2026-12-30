@@ -67,7 +67,7 @@ class ScreensTest {
     @Test fun aktuelles() = shot("1-aktuelles", "Frühjahrsputz") {}
     @Test fun termine() = shot("2-termine", "Karnevalssitzung") { it.tab = Tab.Dates }
     @Test fun entdecken() = shot("3-entdecken", "Geschichte") { it.tab = Tab.Discover }
-    @Test fun service() = shot("4-service", "Notruf") { it.tab = Tab.Service }
+    @Test fun service() = shot("4-service", "Abfallentsorgung") { it.tab = Tab.Service }
     @Test fun geschichtspfad() = shot("5-geschichtspfad", "Matronenstein") { it.open(Screen.Trail) }
     @Test fun karteGeschichtspfad() = shot("6-karte-geschichtspfad", "OpenStreetMap") { it.open(Screen.Karte(Layer.Trail)) }
     @Test fun karteTafel() = shot("7-karte-tafel", "Tafel des Geschichtspfads") { it.open(Screen.Karte(Layer.Trail, "4a")) }

@@ -7,7 +7,7 @@ Alles aus [weyer-eifel.de](https://www.weyer-eifel.de) in der Hosentasche – f�
 - **QR-Scanner**: Codes von Tafeln und Plakaten im Ort lesen – Seiten von Weyer erscheinen direkt in der App
 - **Geschichtspfad**: alle Tafeln mit Lage auf der Karte, Abhaken des Besuchten
 - **Karten ohne Netz**: Bänke und Rastplätze, Standkarte des Dorftrödels, eigener Standort auf Wunsch
-- **Service**: Abfall, Bus, Bürgerhaus, Vereine, Firmen, Kontakt, Notruf
+- **Service**: Abfall, Bus, Bürgerhaus, Vereine, Firmen, Kontakt
 
 | Aktuelles | Termine | Geschichtspfad | Karte |
 |---|---|---|---|
