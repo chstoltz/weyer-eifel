@@ -33,3 +33,5 @@ dem Ort und steht ebenfalls nicht unter der AGPL.
 ## Bibliotheken
 
 Siehe `app/src/main/assets/lizenzen.txt` (Apache License 2.0: AndroidX, Material Icons, Kotlin, OkHttp, Coil, ZXing, UnifiedPush, Firebase Cloud Messaging; MIT: jsoup).
+
+iOS: siehe `ios/App/Resources/lizenzen.txt` (MIT: SwiftSoup).

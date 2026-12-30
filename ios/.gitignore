@@ -1,0 +1,6 @@
+# entstehen aus project.yml (xcodegen generate)
+*.xcodeproj/
+App/Info.plist
+.build/
+build/
+Package.resolved

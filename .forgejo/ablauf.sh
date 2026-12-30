@@ -1,11 +1,16 @@
 #!/bin/bash
-# Ablauf im Forgejo-Runner: ablauf.sh pruefen|veroeffentlichen (siehe .forgejo/workflows)
+# Ablauf im Forgejo-Runner: ablauf.sh pruefen|ios|veroeffentlichen (siehe .forgejo/workflows)
 . /w/ERPel.Werkzeuge/runner/werkzeug.sh
 cd "$(dirname "$0")/.."
 case $1 in
 pruefen)
   schritt "Android-SDK" android
   android_pruefen
+  ;;
+ios)
+  # Die App selbst lässt sich nur mit Xcode bauen (GitHub); hier laufen die Logik und die Syntax der Oberfläche
+  schritt "Logik (WeyerKit)" swift test --package-path ios/WeyerKit
+  schritt "Oberfläche (Syntax)" bash -c 'swiftc -frontend -parse $(find ios/App -name "*.swift")'
   ;;
 veroeffentlichen)
   marke_pruefen

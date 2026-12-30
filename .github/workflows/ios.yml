@@ -1,0 +1,70 @@
+# iOS-App für das Gerät bauen, ohne Signatur. Startet nur von Hand (gh workflow run ios.yml), frühestens 2027:
+# Pushes bauen nichts, weil macOS-Minuten bei GitHub zehnfach zählen. Die Logik prüft der Forgejo-Runner bei jedem Push.
+# Signieren und Hochladen zu Apple kommen dazu, sobald die Schritte aus docs/APPLE.md erledigt sind.
+name: iOS-Build
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TZ: Europe/Berlin
+
+jobs:
+  zeitraum:
+    name: Zeitraum
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          if [ "$(date +%Y)" -lt 2027 ]; then echo "Das Budget für 2026 ist aufgebraucht, Builds wieder ab 1. Januar 2027."; exit 1; fi
+
+  kit:
+    name: WeyerKit (Linux)
+    needs: zeitraum
+    runs-on: ubuntu-latest
+    container: swift:6.1
+    steps:
+      - run: ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime || true
+      - uses: actions/checkout@v4
+      - run: swift test --package-path ios/WeyerKit
+
+  app:
+    name: App (Gerät, unsigniert)
+    needs: kit
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          x=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$x" ] || x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          test -n "$x" || { echo "::error::Kein Xcode 26 oder 27 auf diesem Runner"; exit 1; }
+          sudo xcode-select -s "$x"
+          xcodebuild -version
+      - run: brew install xcodegen
+      - name: Bauen
+        env:
+          BUILD: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          release=$(head -1 RELEASE | tr -d '[:space:]')
+          [[ $release =~ ^([0-9]{4})\.([0-9]{2})(\.([0-9]+))?(\.([0-9]+))?(-beta)?$ ]] || { echo "::error::RELEASE hat kein gültiges Format: $release"; exit 1; }
+          # Apple erlaubt nur drei Zahlen: JJJJ.M.X; die vollständige Fassung zeigt die App unter „Über die App“
+          apple="${BASH_REMATCH[1]}.$((10#${BASH_REMATCH[2]})).${BASH_REMATCH[4]:-0}"
+          cd ios
+          xcodegen generate
+          xcodebuild -project Weyer.xcodeproj -scheme Weyer -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION="$apple" WEYER_VERSION="$release" CURRENT_PROJECT_VERSION="$BUILD" -quiet build
+          test -f build/Build/Products/Release-iphoneos/Weyer.app/karte.json
+          test -f build/Build/Products/Release-iphoneos/Weyer.app/orte.json
+          /usr/libexec/PlistBuddy -c 'Print :WeyerVersion' build/Build/Products/Release-iphoneos/Weyer.app/Info.plist

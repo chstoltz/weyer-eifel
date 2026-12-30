@@ -58,3 +58,19 @@ sich der Empfang mit ntfy und der „Testadresse“ unter „Über die App“ au
 Gebaut wird im Forgejo-Runner (`.forgejo/workflows/ablauf.yml`, `.forgejo/ablauf.sh`): Jeder Push läuft durch Tests, Lint und den
 Release-Bau. Eine Marke `v<RELEASE>` signiert die APK mit dem Schlüssel aus den Secrets und legt sie in Forgejo als Veröffentlichung ab
 (`tools/release.sh`). Danach bringt `tools/github.sh` Stand und APK nach GitHub. Die Fassung steht in `RELEASE` (`JJJJ.MM.X.Y`, X Funktionen, Y Fehlerbehebungen); daraus entsteht der Versionscode.
+
+## iPhone und iPad (`ios/`)
+
+Gleicher Umfang wie die Android-App, in Swift und SwiftUI. Es fehlen bewusst: Mitteilungen über Neuigkeiten und die eigene Aktualisierung
+(die übernimmt der App Store bzw. TestFlight).
+
+- `ios/WeyerKit`: alles ohne Oberfläche – Adressen, Meldungen, Termine, Menü, Seitenaufbereitung (SwiftSoup statt jsoup), Kartendaten,
+  Kartenausschnitt, Erinnerungszeitpunkt. Die Tests entsprechen denen der Android-App und laufen unter Linux.
+- `ios/App`: die Oberfläche. Leser: WKWebView ohne JavaScript; QR-Scanner: Kamera des Systems (AVFoundation); Karte: eigene Zeichnung aus
+  denselben Dateien `karte.json` und `orte.json` wie unter Android; Erinnerung: Mitteilung auf dem Gerät; Kalender: Fenster des Systems,
+  die App liest den Kalender nicht.
+- `ios/project.yml`: daraus erzeugt XcodeGen das Xcode-Projekt (liegt nicht im Git). Kennung `de.weyer-eifel.app`.
+
+Geprüft wird ohne Mac: Der Forgejo-Runner lässt bei jedem Push die Tests von WeyerKit laufen und prüft die Syntax der Oberfläche
+(`.forgejo/ablauf.sh ios`). Ob die Oberfläche übersetzt, zeigt erst Xcode: `gh workflow run ios.yml` baut bei GitHub (nur von Hand, ab 2027).
+Die Schritte bei Apple stehen in [APPLE.md](APPLE.md).

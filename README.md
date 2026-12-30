@@ -23,7 +23,7 @@ Inhalte fremder Dienste (Karten, Videos, Wetter) lädt sie nie von selbst.
 Für Android ab Version 12. Die APK gibt es unter [Releases](https://github.com/chstoltz/weyer-eifel/releases/latest); installiert wird sie von Hand
 (Side-Loading). Danach hält sich die App selbst aktuell: Sie fragt einmal am Tag nach einer neuen Fassung und installiert sie auf Wunsch.
 
-Eine Fassung für das iPhone ist in Arbeit (Ordner `ios/`).
+Die Fassung für iPhone und iPad liegt im Ordner `ios/` (gleicher Umfang, ohne Mitteilungen über Neuigkeiten); gebaut und veröffentlicht wird sie ab 2027.
 
 Wie die App aufgebaut ist und wie sie gebaut wird, steht in [docs/TECHNIK.md](docs/TECHNIK.md).
 
