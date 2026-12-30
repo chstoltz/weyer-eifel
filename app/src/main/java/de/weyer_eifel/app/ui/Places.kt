@@ -182,7 +182,7 @@ fun About(store: Data, nav: Nav) {
             "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
             "Mitteilungen: nur für Termine, an die erinnert werden soll; die Erinnerung entsteht auf dem Gerät.")
         Section("Karte")
-        Text("Kartendaten © OpenStreetMap-Mitwirkende, Open Database License (ODbL), Stand ${store.map.date}. " + store.places.note)
+        Text("Kartendaten © OpenStreetMap-Mitwirkende, Open Database License (ODbL), Stand ${runCatching { LocalDate.parse(store.map.date).format(DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMANY)) }.getOrDefault(store.map.date)}. " + store.places.note)
         Tile(Icons.Filled.Public, "openstreetmap.org/copyright") { nav.ask = "https://www.openstreetmap.org/copyright" }
         Section("Lizenz")
         Text("Freie Software unter der GNU Affero General Public License, Version 3 oder später (AGPL-3.0-or-later), ohne jede Gewährleistung. " +

@@ -13,6 +13,10 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -82,7 +86,18 @@ import kotlin.math.min
 /** Was die Karte zeigt. */
 enum class Layer(val title: String) { Trail("Geschichtspfad"), Rest("Bänke und Rastplätze"), Market("Standkarte Dorftrödel") }
 
-enum class Kind { Station, Bench, Rest, View, Parking, Stand }
+enum class Kind(val label: String, val radius: Float) {
+    Station("Tafel", 13f), Bench("Bank", 6f), Rest("Rastplatz, Hütte", 8f), View("Aussicht", 8f), Parking("Parkplatz", 9f), Stand("Stand", 7f);
+
+    fun color(primary: Color, accent: Color): Color = when (this) {
+        Station -> primary
+        Stand -> accent
+        Bench -> Color(0xFF8D5A2B)
+        Rest -> Color(0xFF2E7D32)
+        View -> Color(0xFF6A4FB3)
+        Parking -> Color(0xFF1565C0)
+    }
+}
 
 /** Ein antippbarer Punkt der Karte. */
 class Marker(val ids: List<String>, val kind: Kind, val spot: Spot, val label: String, val title: String, val text: String)
@@ -264,6 +279,14 @@ fun MapScreen(store: Store, layer: Layer, focus: String?) {
             SmallFloatingActionButton(onClick = { camera.zoom(1.6f, Offset(camera.size.width / 2f, camera.size.height / 2f), Offset.Zero, map.box, density) }) { Icon(Icons.Filled.Add, "Vergrößern") }
             SmallFloatingActionButton(onClick = { camera.zoom(1 / 1.6f, Offset(camera.size.width / 2f, camera.size.height / 2f), Offset.Zero, map.box, density) }) { Icon(Icons.Filled.Remove, "Verkleinern") }
         }
+        if (selected == null) Surface(Modifier.align(Alignment.BottomStart).padding(10.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), shape = RoundedCornerShape(12.dp)) {
+            Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                for (kind in Kind.entries.filter { k -> markers.any { it.kind == k } }) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(kind.color(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)))
+                    Text("  " + kind.label, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
         selected?.let { marker ->
             Card(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                 elevation = CardDefaults.cardElevation(6.dp)) {
@@ -346,15 +369,8 @@ private fun MapView(map: MapData, markers: List<Marker>, selected: Marker?, me: 
 private fun DrawScope.drawMarker(marker: Marker, camera: Camera, density: Float, selected: Boolean, primary: Color, accent: Color, surface: Color, paint: Paint) {
     val at = camera.screen(marker.spot)
     if (at.x < -40 || at.y < -40 || at.x > size.width + 40 || at.y > size.height + 40) return
-    val (radius, color) = when (marker.kind) {
-        Kind.Station -> 13f to primary
-        Kind.Stand -> 7f to accent
-        Kind.Bench -> 6f to Color(0xFF8D5A2B)
-        Kind.Rest -> 8f to Color(0xFF2E7D32)
-        Kind.View -> 8f to Color(0xFF6A4FB3)
-        Kind.Parking -> 9f to Color(0xFF1565C0)
-    }
-    val r = radius * density * if (selected) 1.25f else 1f
+    val color = marker.kind.color(primary, accent)
+    val r = marker.kind.radius * density * if (selected) 1.25f else 1f
     drawCircle(surface, r + 2f * density, at)
     drawCircle(color, r, at)
     if (selected) drawCircle(color, r + 5f * density, at, style = Stroke(2f * density))

@@ -9,6 +9,12 @@ Alles aus [weyer-eifel.de](https://www.weyer-eifel.de) in der Hosentasche – f�
 - **Karten ohne Netz**: Bänke und Rastplätze, Standkarte des Dorftrödels, eigener Standort auf Wunsch
 - **Service**: Abfall, Bus, Bürgerhaus, Vereine, Firmen, Kontakt, Notruf
 
+| Aktuelles | Termine | Geschichtspfad | Karte |
+|---|---|---|---|
+| ![Aktuelles](docs/bilder/aktuelles.png) | ![Termine](docs/bilder/termine.png) | ![Geschichtspfad](docs/bilder/geschichtspfad.png) | ![Karte](docs/bilder/karte.png) |
+
+Die Bilder zeigen erfundene Meldungen und Termine.
+
 Die App kommt ohne Konto, ohne Werbung und ohne Auswertung der Nutzung aus. Was einmal geladen wurde, bleibt auch ohne Netz lesbar.
 Inhalte fremder Dienste (Karten, Videos, Wetter) lädt sie nie von selbst.
 
