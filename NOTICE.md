@@ -4,6 +4,18 @@ Die App „Weyer“ ist freie Software unter der GNU Affero General Public Licen
 (AGPL-3.0-or-later), siehe [LICENSE](LICENSE). Sie wird ohne jede Gewährleistung bereitgestellt.
 
 Wer die App weitergibt, muss den Empfänger:innen den Quelltext dieser Fassung zugänglich machen.
+Quelltext: <https://dev.nw20.de/chrsto/weyer-eifel>
+
+## Zusätzliche Bedingung nach Abschnitt 7(b) der AGPL
+
+Additional term under section 7(b) of the GNU Affero General Public License, version 3: The following author attribution must be
+preserved in every copy and in every work based on this program – in the Appropriate Legal Notices that the work displays to its
+users (in this app: the screen “Über die App”) and in the material accompanying it:
+
+    Based on Weyer-Eifel App by Christoph Stoltz, kontakt@stoltz-it.de, https://www.stoltz-it.de
+
+Auf Deutsch: Jede Kopie und jede abgeleitete Fassung muss diesen Urheberhinweis behalten – in den rechtlichen Hinweisen, die das
+Programm anzeigt (hier: „Über die App“), und in den Begleitunterlagen.
 
 ## Inhalte
 

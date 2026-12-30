@@ -182,7 +182,9 @@ fun About(store: Data, nav: Nav) {
         Tile(Icons.Filled.Public, "openstreetmap.org/copyright") { nav.ask = "https://www.openstreetmap.org/copyright" }
         Section("Lizenz")
         Text("Freie Software unter der GNU Affero General Public License, Version 3 oder später (AGPL-3.0-or-later), ohne jede Gewährleistung. " +
-            "Der Quelltext ist beim Herausgeber der App erhältlich.")
+            "Zusätzliche Bedingung nach Abschnitt 7(b): Der folgende Urheberhinweis muss in jeder Fassung erhalten bleiben.")
+        Text("Based on Weyer-Eifel App by Christoph Stoltz, kontakt@stoltz-it.de, https://www.stoltz-it.de", fontWeight = FontWeight.SemiBold)
+        Tile(Icons.Filled.Public, "Quelltext") { nav.ask = "https://dev.nw20.de/chrsto/weyer-eifel" }
         Tile(Icons.Filled.Public, "Text der Lizenz") { nav.ask = "https://www.gnu.org/licenses/agpl-3.0.de.html" }
         if (licenses.isNotEmpty()) { Section("Verwendete Bausteine"); Text(licenses, style = MaterialTheme.typography.bodySmall) }
     }

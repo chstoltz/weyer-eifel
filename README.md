@@ -22,4 +22,6 @@ Für Android ab Version 12. Installiert wird die APK von Hand (Side-Loading).
 
 Wie die App aufgebaut ist und wie sie gebaut wird, steht in [docs/TECHNIK.md](docs/TECHNIK.md).
 
-Lizenz: AGPL-3.0-or-later, siehe [LICENSE](LICENSE) und [NOTICE.md](NOTICE.md).
+Lizenz: AGPL-3.0-or-later mit zusätzlicher Bedingung nach Abschnitt 7(b) (Urheberhinweis bleibt erhalten), siehe [LICENSE](LICENSE) und [NOTICE.md](NOTICE.md).
+
+Based on Weyer-Eifel App by Christoph Stoltz, kontakt@stoltz-it.de, https://www.stoltz-it.de

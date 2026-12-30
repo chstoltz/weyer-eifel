@@ -1,1 +1,1 @@
-Service ohne den Bereich „Im Notfall“; Registrierungsdatei für die Entwicklerprüfung von Google liegt bei.
+Service ohne den Bereich „Im Notfall“; Registrierungsdatei für die Entwicklerprüfung von Google liegt bei; Lizenzhinweis nach Abschnitt 7(b) der AGPL und Verweis auf den Quelltext unter „Über die App“.
