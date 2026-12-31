@@ -1,7 +1,8 @@
 # Checkliste: Weyer-App bei Apple
 
 Was im Apple-Entwicklerkonto und in App Store Connect zu tun ist, bevor die iPhone-App (Ordner `ios/`) gebaut und verteilt werden kann.
-Gebaut wird ab 2027 über GitHub; bis dahin lässt sich alles hier vorbereiten. Reihenfolge einhalten – jeder Schritt braucht den davor.
+Gebaut wird bei GitHub (kostenlos, weil das Repository öffentlich ist), signiert und hochgeladen im Forgejo-Runner (Ablauf „Apple“,
+`tools/apple.py`). Reihenfolge einhalten – jeder Schritt braucht den davor.
 
 ## 1. Vorab klären
 
@@ -15,8 +16,8 @@ Gebaut wird ab 2027 über GitHub; bis dahin lässt sich alles hier vorbereiten. 
 
 ## 2. Apple Developer (developer.apple.com → Certificates, Identifiers & Profiles)
 
-- [ ] **Identifier anlegen:** Identifiers → „+“ → App IDs → App. Beschreibung „Weyer“, Bundle ID *Explicit*: `de.weyer-eifel.app`
-      (Unterstriche sind bei Apple nicht erlaubt, daher der Bindestrich).
+- [x] **Identifier anlegen:** erledigt der Forgejo-Runner (Ablauf „Apple“, Schritt `kennung`): Bundle ID `de.weyer-eifel.app`
+      (Unterstriche sind bei Apple nicht erlaubt, daher der Bindestrich) samt Bereitstellungsprofil.
 - [ ] **Fähigkeiten:** vorerst keine ankreuzen. „Push Notifications“ erst, wenn die Internetseite Neuigkeiten versendet.
 - [ ] Das vorhandene Verteilungszertifikat (Apple Distribution) gilt für alle Apps des Kontos; ein neues ist nicht nötig.
       Das Bereitstellungsprofil erzeugt der Bau selbst über den vorhandenen App-Store-Connect-Schlüssel.

@@ -72,5 +72,5 @@ Gleicher Umfang wie die Android-App, in Swift und SwiftUI. Es fehlen bewusst: Mi
 - `ios/project.yml`: daraus erzeugt XcodeGen das Xcode-Projekt (liegt nicht im Git). Kennung `de.weyer-eifel.app`.
 
 Geprüft wird ohne Mac: Der Forgejo-Runner lässt bei jedem Push die Tests von WeyerKit laufen und prüft die Syntax der Oberfläche
-(`.forgejo/ablauf.sh ios`). Ob die Oberfläche übersetzt, zeigt erst Xcode: `gh workflow run ios.yml` baut bei GitHub (nur von Hand, ab 2027).
+(`.forgejo/ablauf.sh ios`). Ob die Oberfläche übersetzt, zeigt erst Xcode: `gh workflow run ios.yml` baut bei GitHub (nur von Hand) und legt den unsignierten Bau an die Vorabversion `ios-unsigniert`. Der Ablauf „Apple“ im Forgejo-Runner (`tools/apple.py testflight`) holt ihn, signiert mit den Secrets `APPLE_*` und lädt zu TestFlight hoch.
 Die Schritte bei Apple stehen in [APPLE.md](APPLE.md).

@@ -1,6 +1,7 @@
-# iOS-App für das Gerät bauen, ohne Signatur. Startet nur von Hand (gh workflow run ios.yml), frühestens 2027:
-# Pushes bauen nichts, weil macOS-Minuten bei GitHub zehnfach zählen. Die Logik prüft der Forgejo-Runner bei jedem Push.
-# Signieren und Hochladen zu Apple kommen dazu, sobald die Schritte aus docs/APPLE.md erledigt sind.
+# iOS-App für das Gerät bauen, ohne Signatur. Startet nur von Hand (gh workflow run ios.yml); Pushes bauen nichts.
+# Das Repository ist öffentlich, die Rechner von GitHub kosten dafür nichts. Die Logik prüft der Forgejo-Runner bei jedem Push.
+# Der fertige Bau liegt als Datei an der Vorabversion „ios-unsigniert“; der Forgejo-Runner holt ihn dort, signiert ihn und
+# lädt ihn zu TestFlight hoch (.forgejo/workflows/apple.yml). Zertifikat und Schlüssel sieht GitHub nicht.
 name: iOS-Build
 
 on:
@@ -17,17 +18,8 @@ env:
   TZ: Europe/Berlin
 
 jobs:
-  zeitraum:
-    name: Zeitraum
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - run: |
-          if [ "$(date +%Y)" -lt 2027 ]; then echo "Das Budget für 2026 ist aufgebraucht, Builds wieder ab 1. Januar 2027."; exit 1; fi
-
   kit:
     name: WeyerKit (Linux)
-    needs: zeitraum
     runs-on: ubuntu-latest
     container: swift:6.1
     steps:
@@ -40,6 +32,8 @@ jobs:
     needs: kit
     runs-on: macos-26
     timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - name: Xcode
@@ -68,3 +62,13 @@ jobs:
           test -f build/Build/Products/Release-iphoneos/Weyer.app/karte.json
           test -f build/Build/Products/Release-iphoneos/Weyer.app/orte.json
           /usr/libexec/PlistBuddy -c 'Print :WeyerVersion' build/Build/Products/Release-iphoneos/Weyer.app/Info.plist
+          ditto -c -k --keepParent build/Build/Products/Release-iphoneos/Weyer.app ../Weyer-unsigniert.zip
+      # Vorabversion, damit die Android-App sie nicht für eine neue Fassung hält (sie fragt „latest“ ab)
+      - name: Ablegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view ios-unsigniert >/dev/null 2>&1 || gh release create ios-unsigniert --prerelease --latest=false \
+            --title "iOS: unsignierter Bau" --notes "Zwischenstand für das Signieren, nicht installierbar. Die App für iPhone kommt über TestFlight."
+          gh release upload ios-unsigniert Weyer-unsigniert.zip --clobber

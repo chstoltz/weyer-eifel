@@ -1,0 +1,36 @@
+# iPhone-App zu Apple bringen. Startet nur von Hand (Forgejo → Actions → Apple → Workflow ausführen), nie bei einem Push.
+#   kennung     Kennung und App-Store-Profil bei Apple anlegen
+#   testflight  unsignierten Bau von GitHub holen (.github/workflows/ios.yml), signieren, zu TestFlight hochladen
+# Zertifikat und Schlüssel liegen nur hier als Secrets; GitHub sieht sie nicht. Was geschieht: tools/apple.py
+name: Apple
+on:
+  workflow_dispatch:
+    inputs:
+      schritt:
+        description: kennung oder testflight
+        required: true
+        default: testflight
+jobs:
+  apple:
+    runs-on: docker
+    timeout-minutes: 75
+    container:
+      image: dev.nw20.de/chrsto/erpel-android:trixie-2
+      options: --memory 2g --memory-swap 2g
+    defaults: { run: { shell: bash } }
+    steps:
+      - name: Projekt holen
+        env: { TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          mkdir -p /w && git clone -q --depth 1 "$GITHUB_SERVER_URL/chrsto/ERPel.Werkzeuge.git" /w/ERPel.Werkzeuge
+          bash /w/ERPel.Werkzeuge/runner/start.sh
+      - name: Apple
+        env:
+          SCHRITT: ${{ github.event.inputs.schritt }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_CONNECT_P8: ${{ secrets.APPLE_CONNECT_P8 }}
+          APPLE_CONNECT_KEY_ID: ${{ secrets.APPLE_CONNECT_KEY_ID }}
+          APPLE_CONNECT_ISSUER_ID: ${{ secrets.APPLE_CONNECT_ISSUER_ID }}
+          APPLE_DIST_KEY: ${{ secrets.APPLE_DIST_KEY }}
+          APPLE_DIST_CER: ${{ secrets.APPLE_DIST_CER }}
+        run: cd /w/${GITHUB_REPOSITORY#*/} && bash .forgejo/ablauf.sh apple "$SCHRITT"
