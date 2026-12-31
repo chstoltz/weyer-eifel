@@ -50,6 +50,7 @@ private final class Shapes {
     let forest: Path, water: Path, streams: Path, houses: Path
     let ways: [Path]
     let labels: [WayLabel]
+    let routes: [(name: String, path: Path)]
 
     init(_ map: MapData) {
         func trace(_ path: inout Path, _ p: [Double], close: Bool) {
@@ -70,6 +71,7 @@ private final class Shapes {
         houses = lines(map.houses, close: true)
         ways = (0...4).map { k in lines(map.ways.filter { $0.kind == k }.map(\.points)) }
         labels = map.labels
+        routes = map.routes.map { (name: $0.name, path: lines($0.parts)) }
     }
 }
 
@@ -100,6 +102,9 @@ struct MapScreen: View {
         self.focus = focus
         markers = Markers.of(Store.shared.places, Store.shared.map, layer)
     }
+
+    /// Wanderwege: der gewählte Weg, falls einer gewählt ist.
+    private var route: Route? { layer == .hiking ? map.routes.first { $0.name == focus } : nil }
 
     private var me: Spot? {
         guard let place = locator.place else { return nil }
@@ -152,8 +157,10 @@ struct MapScreen: View {
             }
             .padding(10)
         }
-        .overlay(alignment: .bottomLeading) { if selected == nil { legend } }
-        .overlay(alignment: .bottom) { if let selected { card(selected) } }
+        .overlay(alignment: .bottomLeading) { if selected == nil && route == nil { legend } }
+        .overlay(alignment: .bottom) {
+            if let selected { card(selected) } else if let route { card(route) }
+        }
         .onChange(of: locator.place?.latitude) { _, _ in located() }
         .onChange(of: locator.denied) { _, denied in
             if denied { nav.toast = "Ohne die Erlaubnis kann die Karte den Standort nicht zeigen."; follow = false }
@@ -187,7 +194,9 @@ struct MapScreen: View {
                 camera.scale = 1.8
                 camera.center(target.spot, scale: 1.8, map.box)
             } else {
-                camera.fit(markers.filter { $0.kind != .parking }.map(\.spot), map.box)
+                var spots = route?.spots(in: map.box) ?? markers.filter { $0.kind != .parking }.map(\.spot)
+                if spots.isEmpty { spots = [Spot(map.box[0], map.box[1]), Spot(map.box[2], map.box[3])] }
+                camera.fit(spots, map.box)
             }
         } else {
             camera.limit(map.box)
@@ -224,6 +233,19 @@ struct MapScreen: View {
         .padding(10)
     }
 
+    private func card(_ route: Route) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(route.name).font(.headline)
+            Text(route.label).font(.subheadline).foregroundStyle(Color.wMuted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.wSurface)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .shadow(radius: 6)
+        .padding(12)
+    }
+
     private func card(_ marker: Marker) -> some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -248,6 +270,7 @@ struct MapScreen: View {
 
     private var canvas: some View {
         let camera = camera, selected = selected, me = me, shapes = shapes, markers = markers
+        let hiking = layer == .hiking, chosen = route?.name
         return Canvas { context, area in
             let s = camera.scale
             let size = (width: Double(area.width), height: Double(area.height))
@@ -266,6 +289,15 @@ struct MapScreen: View {
             }
             for k in [2, 1, 0] {
                 ground.stroke(shapes.ways[k], with: .color(k == 0 ? Theme.mainRoad.color : Theme.road.color), style: StrokeStyle(lineWidth: widths[k], lineCap: .round, lineJoin: .round))
+            }
+            if hiking {
+                // Ohne Auswahl alle Wege kräftig, sonst der gewählte kräftig und die übrigen blass
+                for r in shapes.routes where r.name != chosen {
+                    ground.stroke(r.path, with: .color(Color.wAccent.opacity(chosen == nil ? 0.75 : 0.25)), style: StrokeStyle(lineWidth: 3 / s, lineCap: .round, lineJoin: .round))
+                }
+                for r in shapes.routes where r.name == chosen {
+                    ground.stroke(r.path, with: .color(Color.wAccent), style: StrokeStyle(lineWidth: 5 / s, lineCap: .round, lineJoin: .round))
+                }
             }
 
             // Straßennamen, sobald sie auf den Weg passen

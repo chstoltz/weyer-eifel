@@ -74,6 +74,9 @@ struct RootView: View {
         case .trail: Trail().navigationTitle("Geschichtspfad")
         case .market: Market().navigationTitle("Dorftrödel")
         case .pickups: Pickups().navigationTitle("Abfallkalender")
+        case .guide(let key): GuideScreen(key: key).navigationTitle(Store.shared.places.guides[key]?.title ?? "Weyer")
+        case .hikes: Hikes().navigationTitle("Wanderwege")
+        case .clubs: ClubList().navigationTitle("Vereine")
         case .about: About().navigationTitle("Über die App")
         case .section(let title, let items): SectionList(items: items).navigationTitle(title)
         }

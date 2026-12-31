@@ -66,6 +66,8 @@ extension Kind {
         case .rest: return Color(red: 0x2E / 255.0, green: 0x7D / 255.0, blue: 0x32 / 255.0)
         case .view: return Color(red: 0x6A / 255.0, green: 0x4F / 255.0, blue: 0xB3 / 255.0)
         case .parking: return Color(red: 0x54 / 255.0, green: 0x6E / 255.0, blue: 0x7A / 255.0)
+        case .sight: return .wAccent
+        case .stop: return Color(red: 0, green: 0x79 / 255.0, blue: 0x6B / 255.0)
         }
     }
 }

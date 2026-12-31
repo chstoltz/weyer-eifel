@@ -21,20 +21,26 @@ public struct Places: Hashable, Sendable {
     public let note: String
     public let stations: [Station]
     public let market: FleaMarket
+    public let guides: [String: Guide]
 
-    public static let empty = Places(note: "", stations: [], market: FleaMarket(title: "", date: "", time: "", stands: []))
+    public static let empty = Places(note: "", stations: [], market: FleaMarket(title: "", date: "", time: "", stands: []), guides: [:])
+
+    /// Derselbe Stand mit anderen Führern (ein Stand von vor dieser Fassung kennt sie noch nicht).
+    public func with(guides: [String: Guide]) -> Places { Places(note: note, stations: stations, market: market, guides: guides) }
 
     private struct Raw: Decodable {
         struct Market: Decodable { let titel: String, datum: String, zeit: String, staende: [[Double]] }
         let hinweis: String?
         let stationen: [Station]
         let troedel: Market
+        let fuehrer: [String: Guide.Raw]?
     }
 
     public static func parse(_ json: Data) throws -> Places {
         let raw = try JSONDecoder().decode(Raw.self, from: json)
         let stands = raw.troedel.staende.filter { $0.count >= 2 }.map { Coordinate(lat: $0[0], lon: $0[1]) }
-        return Places(note: raw.hinweis ?? "", stations: raw.stationen, market: FleaMarket(title: raw.troedel.titel, date: raw.troedel.datum, time: raw.troedel.zeit, stands: stands))
+        return Places(note: raw.hinweis ?? "", stations: raw.stationen, market: FleaMarket(title: raw.troedel.titel, date: raw.troedel.datum, time: raw.troedel.zeit, stands: stands),
+                      guides: Guide.parse(raw.fuehrer))
     }
 }
 
@@ -72,12 +78,14 @@ public struct MapData: Sendable {
     public let houses: [[Double]]
     public let ways: [Way]
     public let pois: [Poi]
+    public let routes: [Route]
 
-    public static let empty = MapData(projection: Projection(50.5378, 6.651), box: [-1, -1, 1, 1], date: "", forest: [], water: [], streams: [], houses: [], ways: [], pois: [])
+    public static let empty = MapData(projection: Projection(50.5378, 6.651), box: [-1, -1, 1, 1], date: "", forest: [], water: [], streams: [], houses: [], ways: [], pois: [], routes: [])
 
     private struct Raw: Decodable {
         struct W: Decodable { let k: Int, n: String?, p: [Double] }
         struct P: Decodable { let t: String, n: String?, x: Double, y: Double }
+        struct R: Decodable { let n: String, km: Double, rund: Bool?, p: [[Double]] }
         let lat0: Double, lon0: Double
         let box: [Double]
         let stand: String?
@@ -85,6 +93,7 @@ public struct MapData: Sendable {
         let bach: [[Double]], haus: [[Double]]
         let wege: [W]
         let punkte: [P]
+        let routen: [R]?
     }
 
     public static func parse(_ json: Data) throws -> MapData {
@@ -94,7 +103,8 @@ public struct MapData: Sendable {
             projection: Projection(raw.lat0, raw.lon0), box: raw.box, date: raw.stand ?? "",
             forest: raw.wald, water: raw.wasser, streams: raw.bach, houses: raw.haus,
             ways: raw.wege.map { Way(kind: $0.k, name: ($0.n ?? "").isEmpty ? nil : $0.n, points: $0.p) },
-            pois: raw.punkte.map { Poi(type: $0.t, name: ($0.n ?? "").isEmpty ? nil : $0.n, spot: Spot($0.x, $0.y)) })
+            pois: raw.punkte.map { Poi(type: $0.t, name: ($0.n ?? "").isEmpty ? nil : $0.n, spot: Spot($0.x, $0.y)) },
+            routes: (raw.routen ?? []).map { Route(name: $0.n, km: $0.km, round: $0.rund ?? false, parts: $0.p) })
     }
 
     public func contains(_ spot: Spot) -> Bool { spot.x >= box[0] && spot.x <= box[2] && spot.y >= box[1] && spot.y <= box[3] }

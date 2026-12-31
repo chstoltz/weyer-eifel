@@ -23,8 +23,9 @@ public enum Site {
     public static let events = api + "termine"
     public static let menu = api + "menue"
     public static let places = api + "orte"
+    public static let clubs = api + "vereine"
     public static let waste = api + "abfall"
-    private static let sources: Set<String> = [events, menu, places, waste]
+    private static let sources: Set<String> = [events, menu, places, clubs, waste]
 
     private static let images: Set<String> = ["jpg", "jpeg", "png", "gif", "webp"]
     private static let documents: Set<String> = ["pdf", "doc", "docx", "xls", "xlsx", "odt", "ods", "zip", "gpx", "ics"]

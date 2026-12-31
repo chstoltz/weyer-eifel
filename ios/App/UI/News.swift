@@ -12,8 +12,10 @@ struct News: View {
             ScrollView {
                 LazyVStack(spacing: 12) {
                     if offline { OfflineNote(time: time).padding(.horizontal, -16) }
-                    if let next = events.state.value?.first(where: { $0.day >= Day.today() }) {
-                        Button { nav.home(.dates) } label: { NextEvent(event: next) }.buttonStyle(.plain)
+                    let today = Day.today()
+                    let next = Array((events.state.value ?? []).filter { $0.day >= today }.prefix(3))
+                    if !next.isEmpty {
+                        Button { nav.category = ""; nav.home(.dates) } label: { NextEvents(events: next, today: next[0].day == today) }.buttonStyle(.plain)
                     }
                     if list.isEmpty { Text("Zurzeit gibt es keine Meldungen.").padding(24) }
                     ForEach(list, id: \.link) { post in
@@ -32,17 +34,23 @@ struct News: View {
     }
 }
 
-private struct NextEvent: View {
-    let event: Event
+/// Die nächsten Termine über den Meldungen: „Heute in Weyer“, wenn heute etwas ist.
+private struct NextEvents: View {
+    let events: [Event]
+    let today: Bool
 
     var body: some View {
         Card(color: .wPrimaryContainer) {
-            HStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
                 Image(systemName: "calendar").font(.system(size: 26))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Nächster Termin").font(.caption)
-                    Text(event.title).font(.headline).multilineTextAlignment(.leading)
-                    Text(Reminder.text(event)).font(.subheadline).multilineTextAlignment(.leading)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(today ? "Heute in Weyer" : "Demnächst in Weyer").font(.caption.weight(.semibold))
+                    ForEach(events) { event in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(event.title).font(.headline).multilineTextAlignment(.leading)
+                            Text(Reminder.text(event)).font(.subheadline).multilineTextAlignment(.leading)
+                        }
+                    }
                 }
             }
             .foregroundStyle(Color.wOnPrimaryContainer)

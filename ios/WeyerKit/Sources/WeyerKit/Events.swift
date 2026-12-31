@@ -59,6 +59,12 @@ public enum Events {
         }.map(\.element)
     }
 
+    /// Passt der Termin zur Suche? Jedes Wort muss in Titel, Ort oder Art vorkommen; eine leere Suche passt immer.
+    public static func matches(_ event: Event, _ query: String) -> Bool {
+        let text = [event.title, event.venue, event.category].joined(separator: " ").lowercased()
+        return query.lowercased().split(separator: " ").allSatisfy { text.contains($0) }
+    }
+
     private static func text(_ entry: [String: Any], _ name: String) -> String { (entry[name] as? String ?? "").trimmed }
 
     private static func picture(_ href: String) -> String? {

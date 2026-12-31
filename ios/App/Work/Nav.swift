@@ -9,6 +9,9 @@ enum Screen: Hashable {
     case trail
     case market
     case pickups
+    case guide(String)
+    case hikes
+    case clubs
     case about
     case section(String, [MenuItem])
 }
@@ -49,6 +52,8 @@ final class Nav {
     /// Kurzer Hinweis am unteren Rand.
     var toast: String?
     var scanning = false
+    /// Art, auf die die Terminliste gerade eingeschränkt ist; leer zeigt alle.
+    var category = ""
 
     func open(_ screen: Screen) {
         if paths[tab]?.last != screen { paths[tab, default: []].append(screen) }

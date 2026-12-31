@@ -24,6 +24,8 @@ private struct Dot: View {
 struct Pickups: View {
     @State private var loader = Loader(Site.waste) { try Waste.parse($0) }
     @State private var hidden = Store.shared.strings(Store.wasteHidden)
+    @State private var remind = Store.shared.flag(Store.wasteRemind)
+    @Environment(Nav.self) private var nav
 
     var body: some View {
         Loading(loader: loader) { all, offline, time in
@@ -43,6 +45,13 @@ struct Pickups: View {
                             }
                         }
                     }
+                    Toggle(isOn: Binding(get: { remind }, set: { on in switched(on, all) })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Am Vorabend erinnern").font(.headline).foregroundStyle(Color.wOnSurface)
+                            Text("Mitteilung um 18 Uhr, nur für die eingeblendeten Abfallarten").font(.footnote).foregroundStyle(Color.wMuted)
+                        }
+                    }
+                    .padding(.horizontal, 4).padding(.top, 6)
                     if shown.isEmpty { Text("Zurzeit sind keine Abfuhrtermine eingetragen.").padding(24) }
                     ForEach(months(shown), id: \.name) { month in
                         Text(month.name).font(.subheadline.weight(.semibold)).foregroundStyle(Color.wPrimary).padding(.leading, 4).padding(.top, 10)
@@ -57,12 +66,25 @@ struct Pickups: View {
             }
             .background(Color.wSurface)
             .refreshable { await loader.load(force: true) }
+            .task(id: all) { await WasteReminders.plan(all) }
         }
     }
 
     private func toggle(_ kind: String) {
         Store.shared.toggle(Store.wasteHidden, kind, !hidden.contains(kind))
         hidden = Store.shared.strings(Store.wasteHidden)
+        if let all = loader.state.value { Task { await WasteReminders.plan(all) } }
+    }
+
+    private func switched(_ on: Bool, _ all: [Pickup]) {
+        remind = on
+        Task {
+            if !on { await WasteReminders.disable() }
+            else if !(await WasteReminders.enable(all)) {
+                remind = false
+                nav.toast = "Ohne die Erlaubnis für Mitteilungen kann die App nicht erinnern."
+            }
+        }
     }
 
     private func months(_ list: [Pickup]) -> [(name: String, days: [Pickup])] {

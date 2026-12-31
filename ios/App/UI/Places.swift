@@ -17,11 +17,28 @@ struct Discover: View {
             Tile(icon: "signpost.right", title: "Geschichtspfad", text: "Rundweg zu den Tafeln der Ortsgeschichte, mit Karte") { nav.open(.trail) }
             Tile(icon: "chair", title: "Bänke und Rastplätze", text: "Karte der Plätze zum Ausruhen rund um den Ort") { nav.open(.map(.rest, focus: nil)) }
             Tile(icon: "storefront", title: "Dorftrödel", text: "Standkarte und Hinweise für Gäste und Aussteller:innen") { nav.open(.market) }
-            Tile(icon: "figure.hiking", title: "Wanderwege", text: "Touren rund um Weyer") { nav.link(P + "/tourismus/wanderwege") }
+            Tile(icon: "figure.hiking", title: "Wanderwege", text: "\(Store.shared.map.routes.count) markierte Wege mit Länge und Karte") { nav.open(.hikes) }
+            GuideTile(key: Guide.sights, icon: "mountain.2", text: "Kakushöhle, Brehberg, Kirche und mehr")
+            GuideTile(key: Guide.history, icon: "clock.arrow.circlepath", text: "Zeittafel und Wappen")
+            GuideTile(key: Guide.arrival, icon: "car", text: "Auto, Bus, Parkplätze, Übernachten")
             SectionTitle("Mehr über Weyer")
             MenuTiles(items: items)
         }
         .task { await menu.load() }
+    }
+}
+
+/// Kachel zu einem Führer; fehlt er (alter Stand der Orte), fehlt auch die Kachel.
+private struct GuideTile: View {
+    @Environment(Nav.self) private var nav
+    let key: String
+    let icon: String
+    let text: String
+
+    var body: some View {
+        if let guide = Store.shared.places.guides[key] {
+            Tile(icon: icon, title: guide.title, text: text) { nav.open(.guide(key)) }
+        }
     }
 }
 
@@ -57,12 +74,16 @@ struct Service: View {
             SectionTitle("Alltag")
             Tile(icon: "trash", title: "Abfallkalender", text: "Die nächsten Abfuhrtermine in Weyer") { nav.open(.pickups) }
             Tile(icon: "arrow.3.trianglepath", title: "Abfallentsorgung", text: "Hinweise der Internetseite") { nav.link(P + "/aktuelles/abfallentsorgung") }
-            Tile(icon: "bus", title: "Busfahrplan", text: "Linien und TaxiBusPlus") { nav.link(P + "/aktuelles/busfahrplan") }
+            if Store.shared.places.guides[Guide.bus] != nil {
+                Tile(icon: "bus", title: "Bus", text: "Linien, Rufbus bestellen, Haltestellen") { nav.open(.guide(Guide.bus)) }
+            } else {
+                Tile(icon: "bus", title: "Busfahrplan", text: "Linien und TaxiBusPlus") { nav.link(P + "/aktuelles/busfahrplan") }
+            }
             Tile(icon: "cloud.sun", title: "Wetterstationen", text: "Messwerte aus Weyer") { nav.link(P + "/aktuelles/wetterstationen-in-weyer") }
             Tile(icon: "soccerball", title: "Fußball", text: "Ergebnisse und Tabelle") { nav.link(P + "/aktuelles/fussball-ergebnisse") }
             SectionTitle("Im Ort")
             Tile(icon: "building.columns", title: "Bürgerhaus", text: "Ausstattung und Vermietung") { nav.link(P + "/ort/das-buergerhaus") }
-            Tile(icon: "person.3", title: "Vereine", text: "Vereine aus Weyer") { nav.link(P + "/ort/vereine") }
+            Tile(icon: "person.3", title: "Vereine", text: "Vereine aus Weyer und ihre Termine") { nav.open(.clubs) }
             Tile(icon: "bag", title: "Firmen", text: "Betriebe aus Weyer") { nav.link(P + "/ort/firmen-aus-weyer") }
             Tile(icon: "envelope", title: "Kontakt", text: "Ansprechpersonen im Ort") { nav.link(P + "/kontakt") }
             SectionTitle("Weyer im Netz")
@@ -166,8 +187,8 @@ struct About: View {
                  "solche Verweise öffnet erst nach Rückfrage der Browser.\n\n" +
                  "Kamera: nur zum Lesen von QR-Codes, Bilder verlassen das Gerät nicht.\n" +
                  "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
-                 "Mitteilungen: nur für Termine, an die erinnert werden soll; die Erinnerung entsteht auf dem Gerät.\n" +
-                 "Termine, Abfallkalender, Menü und die Orte der Karte kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei weyer-eifel.de und Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
+                 "Mitteilungen: nur für Termine und Abfuhrtage, an die erinnert werden soll; die Erinnerung entsteht auf dem Gerät.\n" +
+                 "Termine, Abfallkalender, Menü, Vereine und die Orte der Karte kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei weyer-eifel.de und Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
                  "Kalender: Ein Termin wird erst nach Bestätigung im Fenster des Systems eingetragen; die App liest den Kalender nicht.")
             SectionTitle("Karte")
             Text("Kartendaten © OpenStreetMap-Mitwirkende, Open Database License (ODbL), Stand \(Day(store.map.date)?.text("d. MMMM yyyy") ?? store.map.date). " + store.places.note)

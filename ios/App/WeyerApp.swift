@@ -15,7 +15,10 @@ struct WeyerApp: App {
             RootView()
                 .environment(nav)
                 .tint(Color.wPrimary)
-                .task { await Store.shared.refreshPlaces() }
+                .task {
+                    await Store.shared.refreshPlaces()
+                    await WasteReminders.refresh()
+                }
         }
     }
 }

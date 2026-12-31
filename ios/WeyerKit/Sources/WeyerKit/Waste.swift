@@ -37,6 +37,16 @@ public enum Waste {
         }
     }
 
+    /// Was am Tag nach `today` abgeholt wird, ohne die ausgeblendeten Abfallarten.
+    public static func tomorrow(_ list: [Pickup], today: Day = .today(), hidden: Set<String>) -> [String] {
+        coming(list, today: today, hidden: hidden).first { $0.day == today.adding(days: 1) }?.kinds ?? []
+    }
+
+    /// Wann an welche Abfuhr erinnert wird: am Vorabend um 18 Uhr, nur künftige Zeitpunkte, höchstens `limit`.
+    public static func reminders(_ list: [Pickup], now: Date = Date(), hidden: Set<String>, limit: Int = 30) -> [(at: Moment, kinds: [String])] {
+        coming(list, today: Day.today(now), hidden: hidden).map { (at: Moment($0.day.adding(days: -1), 18, 0), kinds: $0.kinds) }.filter { $0.at.date > now }.prefix(limit).map { $0 }
+    }
+
     /// „Heute“ oder „Morgen“, sonst leer.
     public static func soon(_ day: Day, today: Day = .today()) -> String {
         if day == today { return "Heute" }

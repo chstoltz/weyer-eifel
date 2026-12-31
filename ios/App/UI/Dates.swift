@@ -7,7 +7,10 @@ import WeyerKit
 struct Dates: View {
     @Environment(Nav.self) private var nav
     @State private var loader = Loader(Site.events) { try Events.parse($0) }
-    @State private var category = ""
+    @State private var query = ""
+    @State private var grid = false
+    @State private var month = Day.today()
+    @State private var day: Day?
     @State private var open: Event?
     @State private var calendar: Event?
     @State private var reminded = Store.shared.strings(Store.remind)
@@ -16,20 +19,40 @@ struct Dates: View {
         Loading(loader: loader) { all, offline, time in
             let coming = all.filter { $0.day >= Day.today() }
             let categories = Set(coming.map(\.category).filter { !$0.isEmpty }).sorted()
-            let shown = coming.filter { category.isEmpty || $0.category == category }
+            let category = categories.contains(nav.category) ? nav.category : ""
+            let matching = coming.filter { (category.isEmpty || $0.category == category) && Events.matches($0, query) }
+            let shown = !grid ? matching : matching.filter { event in day.map { event.day == $0 } ?? (event.day.year == month.year && event.day.month == month.month) }
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 10) {
                     if offline { OfflineNote(time: time).padding(.horizontal, -16) }
+                    HStack(spacing: 8) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "magnifyingglass").foregroundStyle(Color.wMuted)
+                            TextField("Termine durchsuchen", text: $query).autocorrectionDisabled()
+                        }
+                        .padding(.horizontal, 12).padding(.vertical, 9)
+                        .background(Color.wCard).clipShape(RoundedRectangle(cornerRadius: 12))
+                        Button { grid.toggle(); day = nil } label: {
+                            Image(systemName: grid ? "list.bullet" : "calendar").frame(width: 44, height: 40)
+                        }
+                        .accessibilityLabel(grid ? "Als Liste zeigen" : "Als Monat zeigen")
+                    }
+                    .padding(.top, 10)
                     if categories.count > 1 {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
-                                Chip(title: "Alle", on: category.isEmpty) { category = "" }
-                                ForEach(categories, id: \.self) { c in Chip(title: c, on: category == c) { category = category == c ? "" : c } }
+                                Chip(title: "Alle", on: category.isEmpty) { nav.category = "" }
+                                ForEach(categories, id: \.self) { c in Chip(title: c, on: category == c) { nav.category = category == c ? "" : c } }
                             }
                         }
-                        .padding(.top, 8)
                     }
-                    if shown.isEmpty { Text("Zurzeit sind keine Termine eingetragen.").padding(24) }
+                    if grid {
+                        MonthGrid(month: month, marked: Set(matching.map(\.day)), selected: day, today: Day.today(),
+                                  onMonth: { month = $0; day = nil }, onDay: { day = day == $0 ? nil : $0 })
+                    }
+                    if shown.isEmpty {
+                        Text(coming.isEmpty ? "Zurzeit sind keine Termine eingetragen." : grid ? "Keine Termine in dieser Auswahl." : "Keine passenden Termine.").padding(24)
+                    }
                     ForEach(months(shown), id: \.name) { month in
                         Text(month.name).font(.subheadline.weight(.semibold)).foregroundStyle(Color.wPrimary).padding(.leading, 4).padding(.top, 10)
                         ForEach(month.events) { event in
@@ -74,6 +97,57 @@ struct Dates: View {
             Store.shared.toggle(Store.remind, event.id, on)
             reminded = Store.shared.strings(Store.remind)
             nav.toast = on ? "Erinnerung am Vortag um 18 Uhr" : "Erinnerung entfernt"
+        }
+    }
+}
+
+/// Ein Monat als Raster; Tage mit Terminen sind hinterlegt, Antippen wählt den Tag.
+private struct MonthGrid: View {
+    /// Irgendein Tag des gezeigten Monats
+    let month: Day
+    let marked: Set<Day>
+    let selected: Day?
+    let today: Day
+    let onMonth: (Day) -> Void
+    let onDay: (Day) -> Void
+
+    var body: some View {
+        let first = Day(month.year, month.month, 1)
+        let next = month.month == 12 ? Day(month.year + 1, 1, 1) : Day(month.year, month.month + 1, 1)
+        let before = month.month == 1 ? Day(month.year - 1, 12, 1) : Day(month.year, month.month - 1, 1)
+        let length = next.adding(days: -1).day
+        // Montag = 0
+        let lead = (Berlin.calendar.component(.weekday, from: first.date) + 5) % 7
+        let cells: [Int] = Array(repeating: 0, count: lead) + Array(1...length)
+        VStack(spacing: 4) {
+            HStack {
+                Button { onMonth(before) } label: { Image(systemName: "chevron.left").frame(width: 44, height: 36) }
+                    .disabled(first <= Day(today.year, today.month, 1))
+                    .accessibilityLabel("Monat zurück")
+                Text(first.text("MMMM yyyy")).font(.headline).frame(maxWidth: .infinity)
+                Button { onMonth(next) } label: { Image(systemName: "chevron.right").frame(width: 44, height: 36) }
+                    .accessibilityLabel("Monat vor")
+            }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 4) {
+                ForEach(["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], id: \.self) { Text($0).font(.caption).foregroundStyle(Color.wMuted) }
+                ForEach(Array(cells.enumerated()), id: \.offset) { cell in
+                    if cell.element == 0 {
+                        Color.clear.frame(height: 34)
+                    } else {
+                        let date = Day(month.year, month.month, cell.element)
+                        let on = marked.contains(date)
+                        Button { onDay(date) } label: {
+                            Text("\(cell.element)").fontWeight(on ? .semibold : .regular)
+                                .foregroundStyle(date == selected ? Color.white : on ? Color.wOnPrimaryContainer : date < today ? Color.wMuted : Color.wOnSurface)
+                                .frame(maxWidth: .infinity).frame(height: 34)
+                                .background(date == selected ? Color.wPrimary : on ? Color.wPrimaryContainer : Color.clear)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(!on)
+                    }
+                }
+            }
         }
     }
 }

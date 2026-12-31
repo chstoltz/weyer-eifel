@@ -48,6 +48,8 @@ final class ContentTests: XCTestCase {
         XCTAssertEqual("https://weyer-eifel.de/images/jem/events/small/plakat.jpg", e.thumb)
         XCTAssertNil(events[0].time)
         XCTAssertEqual("", events[0].venue)
+        XCTAssertTrue(Events.matches(e, "") && Events.matches(e, "musik DORFSAAL") && Events.matches(e, " konzert "))
+        XCTAssertFalse(Events.matches(e, "musik kirche"))
         XCTAssertNil(events[0].link)
         XCTAssertNil(events[0].thumb)
         XCTAssertThrowsError(try Events.parse("<html><body>Wartung"))
@@ -157,9 +159,40 @@ final class ContentTests: XCTestCase {
         XCTAssertEqual(1, Waste.coming(list, today: today, hidden: ["Restabfall", "Bioabfall"]).count)
         XCTAssertEqual(1, Waste.coming(list, today: today.adding(days: 1), hidden: []).count)
         XCTAssertEqual(["Heute", "Morgen", ""], [0, 1, 2].map { Waste.soon(today.adding(days: $0), today: today) })
+        XCTAssertEqual(["Leichtverpackungen"], Waste.tomorrow(list, today: today, hidden: []))
+        XCTAssertTrue(Waste.tomorrow(list, today: today, hidden: ["Leichtverpackungen"]).isEmpty)
+        XCTAssertTrue(Waste.tomorrow(list, today: today.adding(days: 1), hidden: []).isEmpty)
+        // Mittags am 7.: Die Abfuhr vom 7. ist vorbei, an die vom 8. wird heute um 18 Uhr erinnert
+        let reminders = Waste.reminders(list, now: Moment(today, 12, 0).date, hidden: [])
+        XCTAssertEqual([Moment(today, 18, 0)], reminders.map(\.at))
+        XCTAssertEqual([["Leichtverpackungen"]], reminders.map(\.kinds))
+        XCTAssertTrue(Waste.reminders(list, now: Moment(today, 18, 0).date, hidden: []).isEmpty)
         XCTAssertTrue(try Waste.parse(#"{"stand":null,"termine":[]}"#).isEmpty)
         XCTAssertThrowsError(try Waste.parse(#"{"fehler":"Daten zurzeit nicht verfügbar"}"#))
         XCTAssertThrowsError(try Waste.parse("<html>Wartung"))
+    }
+
+    func testVereine() throws {
+        let clubs = try Clubs.parse("""
+        {"stand":"2026-12-31T04:17:02+01:00","vereine":[
+        {"titel":"Musikverein","link":"https://www.weyer-eifel.de/index.php/ort/vereine/musikverein","bild":"https://www.weyer-eifel.de/images/Vereine/musik.jpg","termine":""},
+        {"titel":"Karnevalsverein","link":"http://www.weyer-eifel.de/index.php/ort/vereine/karnevalsverein","bild":"https://example.org/fremd.jpg","termine":"Karneval"},
+        {"titel":"Fremd","link":"https://example.org/verein","bild":"","termine":""},{"titel":"","link":"https://www.weyer-eifel.de/x"}]}
+        """)
+        XCTAssertEqual(["Musikverein", "Karnevalsverein"], clubs.map(\.title))
+        XCTAssertEqual("https://www.weyer-eifel.de/images/Vereine/musik.jpg", clubs[0].picture)
+        XCTAssertEqual("https://www.weyer-eifel.de/index.php/ort/vereine/karnevalsverein", clubs[1].link)
+        XCTAssertNil(clubs[1].picture)
+        XCTAssertEqual("Karneval", clubs[1].category)
+        XCTAssertThrowsError(try Clubs.parse("<html>Wartung"))
+    }
+
+    func testWanderwege() {
+        XCTAssertEqual("7,8 km · etwa 2 Std. · Rundweg", Route(name: "A", km: 7.8, round: true, parts: []).label)
+        XCTAssertEqual("9,2 km · etwa 2 Std. 15 Min.", Route(name: "B", km: 9.2, round: false, parts: []).label)
+        XCTAssertEqual("2,0 km · etwa 30 Min.", Route(name: "C", km: 2.0, round: false, parts: []).label)
+        XCTAssertEqual("119,6 km · Fernwanderweg in Etappen", Route(name: "D", km: 119.6, round: false, parts: []).label)
+        XCTAssertEqual([Spot(1, 2)], Route(name: "E", km: 1, round: false, parts: [[1, 2, 50, 2]]).spots(in: [0, 0, 10, 10]))
     }
 
     /// Die mitgelieferten Daten (dieselben Dateien wie in der Android-App) müssen lesbar und in sich stimmig sein.
@@ -180,6 +213,25 @@ final class ContentTests: XCTestCase {
         XCTAssertEqual(13, Markers.of(places, map, .trail).filter { $0.kind == .station }.count)
         XCTAssertTrue(Markers.of(places, map, .rest).contains { $0.kind == .bench })
         XCTAssertEqual(places.market.stands.count, Markers.of(places, map, .market).filter { $0.kind == .stand }.count)
+        // Führer: jeder Verweis auf eine Kartenebene oder einen anderen Führer muss ein Ziel haben
+        XCTAssertEqual(Set([Guide.sights, Guide.history, Guide.arrival, Guide.bus]), Set(places.guides.keys))
+        for guide in places.guides.values {
+            for entry in guide.entries {
+                XCTAssertTrue(entry.map.isEmpty || Layer.of(entry.map) != nil, entry.title)
+                XCTAssertTrue(entry.guide.isEmpty || places.guides[entry.guide] != nil, entry.title)
+                XCTAssertTrue(entry.link?.hasPrefix("https://") ?? true, entry.title)
+                XCTAssertTrue(entry.phone.isEmpty || Pattern.groups(#"^\+49\d{6,14}$"#, in: entry.phone) != nil, entry.title)
+            }
+        }
+        let sights = Markers.of(places, map, .sights).filter { $0.kind == .sight }
+        XCTAssertEqual(places.guides[Guide.sights]?.entries.count, sights.count)
+        XCTAssertTrue(sights.count >= 4)
+        XCTAssertTrue(sights.contains { $0.ids == ["Kakushöhle"] && $0.text.hasSuffix(".") && !$0.text.hasSuffix("..") })
+        XCTAssertTrue(Markers.of(places, map, .bus).contains { $0.kind == .stop })
+        XCTAssertTrue(Markers.of(places, map, .hiking).allSatisfy { $0.kind == .parking })
+        XCTAssertTrue(try Places.parse(Data(#"{"stationen":[],"troedel":{"titel":"","datum":"","zeit":"","staende":[]}}"#.utf8)).guides.isEmpty)
+        XCTAssertTrue(map.routes.count >= 3)
+        for r in map.routes { XCTAssertTrue(r.km > 1 && !r.parts.isEmpty && r.parts.allSatisfy { $0.count >= 4 && $0.count % 2 == 0 }, r.name) }
         let labels = map.labels
         XCTAssertTrue(labels.contains { $0.name == "Burgring" })
         XCTAssertEqual(labels.count, Set(labels.map(\.name)).count)

@@ -18,6 +18,8 @@ final class Store: @unchecked Sendable {
     static let remind = "erinnern"
     /// Abfallarten, die im Abfallkalender ausgeblendet sind.
     static let wasteHidden = "abfall-aus"
+    /// Am Vorabend an die Abfuhr erinnern.
+    static let wasteRemind = "abfall-erinnern"
     private static let limit = 4 * 1024 * 1024
 
     struct Failure: LocalizedError {
@@ -61,7 +63,9 @@ final class Store: @unchecked Sendable {
 
         var newer: Places?
         if let data = try? Data(contentsOf: dir.appendingPathComponent(Store.name(Site.places))), let read = try? Places.parse(data), !read.stations.isEmpty { newer = read }
-        places = newer ?? (try? Places.parse(bundled("orte", "json"))) ?? .empty
+        let own = (try? Places.parse(bundled("orte", "json"))) ?? .empty
+        // Ein Stand von vor dieser Fassung kennt die Führer noch nicht
+        if let newer { places = newer.guides.isEmpty ? newer.with(guides: own.guides) : newer } else { places = own }
     }
 
     /// Sieht höchstens einmal am Tag nach neuen Orten; sie gelten ab dem nächsten Start der App.
@@ -99,6 +103,9 @@ final class Store: @unchecked Sendable {
     // --- kleine Merkzettel auf dem Gerät ---
 
     func strings(_ key: String) -> Set<String> { Set(prefs.stringArray(forKey: key) ?? []) }
+
+    func flag(_ key: String) -> Bool { prefs.bool(forKey: key) }
+    func flag(_ key: String, _ on: Bool) { prefs.set(on, forKey: key) }
 
     func toggle(_ key: String, _ value: String, _ on: Bool) {
         var now = strings(key)

@@ -2,19 +2,33 @@ import Foundation
 
 /// Was die Karte zeigt.
 public enum Layer: String, Hashable, Sendable {
-    case trail, rest, market
+    case trail, rest, market, sights, hiking, bus
 
     public var title: String {
         switch self {
         case .trail: return "Geschichtspfad"
         case .rest: return "Bänke und Rastplätze"
         case .market: return "Standkarte Dorftrödel"
+        case .sights: return "Sehenswertes"
+        case .hiking: return "Wanderwege"
+        case .bus: return "Haltestellen"
+        }
+    }
+
+    /// Ebene zu ihrem Namen in orte.json; nil, wenn es keine gibt.
+    public static func of(_ key: String) -> Layer? {
+        switch key {
+        case Guide.sights: return .sights
+        case "wandern": return .hiking
+        case "bus": return .bus
+        case "rast": return .rest
+        default: return nil
         }
     }
 }
 
 public enum Kind: Int, CaseIterable, Hashable, Sendable {
-    case station, bench, rest, view, parking, stand
+    case station, bench, rest, view, parking, stand, sight, stop
 
     public var label: String {
         switch self {
@@ -24,6 +38,8 @@ public enum Kind: Int, CaseIterable, Hashable, Sendable {
         case .view: return "Aussicht"
         case .parking: return "Parkplatz"
         case .stand: return "Stand"
+        case .sight: return "Sehenswertes"
+        case .stop: return "Haltestelle"
         }
     }
 
@@ -35,6 +51,8 @@ public enum Kind: Int, CaseIterable, Hashable, Sendable {
         case .rest, .view: return 8
         case .parking: return 9
         case .stand: return 7
+        case .sight: return 11
+        case .stop: return 10
         }
     }
 }
@@ -86,6 +104,20 @@ public enum Markers {
                 default: return nil
                 }
             } + parking
+        case .sights:
+            let sights = (places.guides[Guide.sights]?.entries ?? []).compactMap { entry -> Marker? in
+                guard let lat = entry.lat, let lon = entry.lon else { return nil }
+                let spot = map.projection.spot(lat, lon)
+                // Auf der Karte genügt der erste Satz
+                var first = entry.text.components(separatedBy: ". ").first ?? ""
+                while first.hasSuffix(".") { first.removeLast() }
+                return map.contains(spot) ? Marker(ids: [entry.title], kind: .sight, spot: spot, label: "", title: entry.title, text: first + ".") : nil
+            }
+            return sights + parking
+        case .hiking:
+            return parking
+        case .bus:
+            return map.pois.filter { $0.type == "bus" }.map { Marker(ids: [], kind: .stop, spot: $0.spot, label: "H", title: $0.name ?? "Haltestelle", text: "Bushaltestelle") }
         case .market:
             return places.market.stands.map { Marker(ids: [], kind: .stand, spot: map.projection.spot($0.lat, $0.lon), label: "", title: "Stand", text: places.market.title) } + parking
         }
