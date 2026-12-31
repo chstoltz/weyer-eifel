@@ -13,7 +13,9 @@ Die App hat keinen eigenen Server. Sie liest die öffentliche Internetseite:
 | Seiten | Inhalt aus `#sp-component` bzw. `articleBody`, bereinigt | `data/Page.kt` |
 | Bereiche | Hauptmenü der Startseite: `https://api.eifel.cloud/api.php?was=menue` (siehe unten) | `data/Menu.kt` |
 | Abfallkalender | `https://api.eifel.cloud/api.php?was=abfall` (siehe unten) | `data/Waste.kt` |
-| Tafeln, Trödelstände | `https://api.eifel.cloud/api.php?was=orte` (siehe unten), sonst die mitgelieferte `orte.json` | `data/Store.kt` |
+| Tafeln, Trödelstände, Führer | `https://api.eifel.cloud/api.php?was=orte` (siehe unten), sonst die mitgelieferte `orte.json` | `data/Store.kt`, `data/Guide.kt` |
+| Vereine | `https://api.eifel.cloud/api.php?was=vereine` (siehe unten) | `data/Guide.kt` |
+| Neue Fassung der App | `https://api.eifel.cloud/api.php?was=app` (siehe unten) | `work/Updater.kt` |
 
 `data/Store.kt` ruft nur Adressen von weyer-eifel.de und die eigene Schnittstelle ab und legt jede Antwort auf dem Gerät ab: Die App zeigt sofort den letzten Stand
 und holt danach den neuen. Ändert die Internetseite ihren Aufbau, sind `data/Feed.kt` und `data/Page.kt` anzupassen, für Termine und Menü `cron.php` (siehe unten); die Tests in
@@ -29,6 +31,10 @@ holen soll, und reicht es als JSON weiter (`api.php`); `stand` sagt jeweils, wan
 - `was=orte`: Inhalt von `app/src/main/assets/orte.json` aus diesem Repository (Zweig `main`), dazu `stand`. Die Apps sehen höchstens einmal am
   Tag nach und zeigen den neuen Stand ab dem nächsten Start; bis dahin und ohne Netz gilt die mitgelieferte Datei. Neue Trödelstände
   brauchen so keine neue App-Fassung: Datei ändern und nach `main` bringen.
+- `was=vereine`: Vereinsliste der Internetseite: `{"stand": …, "vereine": [{"titel", "link", "bild", "termine"}]}`; `termine` nennt die
+  passende Art in der Terminliste oder ist leer.
+- `was=app`: die neueste Veröffentlichung bei GitHub (`tag_name`, `body`, `assets`), damit nicht jedes Gerät GitHub selbst fragt
+  (dort gilt eine Grenze je Internetanschluss). Nach einer Veröffentlichung auf dem Server `php cron.php app` ausführen.
 - `was=abfall`: Abfall+ (Abfallkalender des Kreises) hat keine dokumentierte Schnittstelle. Der Dienst holt die Termine für Weyer:
   `{"stand": …, "termine": [{"datum": "2027-01-07", "art": "Restabfall"}]}`.
 
@@ -52,6 +58,14 @@ Rückfrage der Browser öffnet. Verweise auf weyer-eifel.de bleiben in der App, 
 `app/src/main/assets/karte.json` ist ein Auszug aus OpenStreetMap, erzeugt mit `tools/karte.py` (Lagen in Metern um die Ortsmitte).
 `ui/Map.kt` zeichnet ihn selbst; es werden keine Kacheln geladen. `orte.json` enthält die Tafeln des Geschichtspfads und die Stände des
 Dorftrödels; beide Lagen sind aus den veröffentlichten Karten der Internetseite abgeleitet (etwa 20 m genau).
+
+`karte.json` enthält unter `routen` auch die Wanderwege aus OpenStreetMap (Name, Länge, die Stücke im Kartenausschnitt). `orte.json`
+enthält unter `fuehrer` die zusammengestellten Hinweise „Sehenswertes“, „Geschichte“, „Anreise und Parken“ und „Bus“; ein Eintrag kann
+eine Lage, eine Kartenebene (`karte`), eine Seite (`link`), eine Rufnummer (`tel`) oder einen anderen Führer (`fuehrer`) nennen. Die Karte
+zeigt Sehenswertes, Wanderwege und Bushaltestellen als eigene Ebenen.
+
+Die Erinnerung an die Abfuhr (am Vorabend, 18 Uhr) entsteht auf dem Gerät aus dem abgelegten Abfallkalender: unter Android prüft
+`work/WasteReminder.kt` einmal täglich, unter iOS plant `Work/Reminders.swift` die nächsten Termine vor.
 
     tools/karte.py        # Karte neu aus OpenStreetMap holen
 
