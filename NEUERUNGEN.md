@@ -1,6 +1,3 @@
-Neu: Mitteilungen über neue Meldungen. Erscheint auf weyer-eifel.de eine Meldung, zeigt das Gerät sie an, auch wenn die App geschlossen ist. Einschalten unter „Service“ → „Über die App“.
+Schneller: Meldungen, Seiten und Bilder kommen jetzt aus einem Zwischenspeicher des eigenen Dienstes (api.eifel.cloud). Seiten öffnen sich dadurch deutlich zügiger, Bilder werden fürs Handy verkleinert und brauchen weniger Datenvolumen. Was dort noch fehlt, holt die App wie bisher von weyer-eifel.de.
 
-- Android: über die Google-Dienste des Geräts oder eine Push-App wie Sunup oder ntfy
-- iPhone und iPad: über Apple
-
-Der Dienst der App speichert dafür nur die Empfangsadresse des Geräts; beim Abmelden wird sie gelöscht.
+Aus 2026.12.4: Mitteilungen über neue Meldungen, einzuschalten unter „Service“ → „Über die App“.

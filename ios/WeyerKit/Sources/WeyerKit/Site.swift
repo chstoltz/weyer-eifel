@@ -71,6 +71,24 @@ public enum Site {
         return name[name.index(after: dot)...].lowercased()
     }
     public static func isImage(_ url: String) -> Bool { images.contains(ending(url)) }
+
+    /// Anfang aller Adressen der eigenen Schnittstelle.
+    public static let service = "https://api.eifel.cloud/"
+
+    /// Dieselbe Seite oder dasselbe Bild aus dem Zwischenspeicher der eigenen Schnittstelle: Sie antwortet schneller als die
+    /// Internetseite und liefert Bilder verkleinert. Nil für fremde Adressen und für Dateien (PDF usw.).
+    public static func cached(_ url: String) -> String? {
+        guard isOwn(url) else { return nil }
+        let kind: String
+        if isImage(url) { kind = "bild" } else if ["", "php", "html"].contains(ending(url)) { kind = "seite" } else { return nil }
+        var plain = CharacterSet.alphanumerics
+        plain.insert(charactersIn: "-._*")
+        guard let packed = secure(url).addingPercentEncoding(withAllowedCharacters: plain) else { return nil }
+        return api + kind + "&url=" + packed
+    }
+
+    /// Adresse, von der ein Bild geladen wird: eigene Bilder aus dem Zwischenspeicher (er leitet zur Internetseite um, solange es fehlt).
+    public static func image(_ url: String) -> String { isImage(url) ? cached(url) ?? url : url }
     public static func isDocument(_ url: String) -> Bool { documents.contains(ending(url)) }
 
     public static func host(_ url: String) -> String {

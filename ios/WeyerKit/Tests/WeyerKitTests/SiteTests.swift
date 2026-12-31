@@ -100,6 +100,18 @@ final class SiteTests: XCTestCase {
         XCTAssertLessThan(c.screen(Spot(0, 500)).y, c.screen(Spot(0, 0)).y)
     }
 
+    func testZwischenspeicher() {
+        XCTAssertEqual("https://api.eifel.cloud/api.php?was=seite&url=https%3A%2F%2Fweyer-eifel.de%2Findex.php%2Fa%3Fb%3D1", Site.cached("http://weyer-eifel.de/index.php/a?b=1"))
+        XCTAssertEqual("https://api.eifel.cloud/api.php?was=bild&url=https%3A%2F%2Fwww.weyer-eifel.de%2Fimages%2Fa.JPG", Site.cached("https://www.weyer-eifel.de/images/a.JPG"))
+        XCTAssertNil(Site.cached("https://www.weyer-eifel.de/images/plan.pdf"))
+        XCTAssertNil(Site.cached("https://example.org/a.jpg"))
+        XCTAssertEqual("https://example.org/a.jpg", Site.image("https://example.org/a.jpg"))
+        XCTAssertEqual("https://www.weyer-eifel.de/index.php/x", Site.image("https://www.weyer-eifel.de/index.php/x"))
+        XCTAssertTrue(Site.cached("https://www.weyer-eifel.de/")?.hasPrefix(Site.service) == true)
+        XCTAssertEqual(#"<a href="https://weyer-eifel.de/a.jpg"><img alt="x" src="https://api.eifel.cloud/api.php?was=bild&amp;url=https%3A%2F%2Fweyer-eifel.de%2Fa.jpg" loading="lazy"></a><img src="https://example.org/b.png">"#,
+                       Pages.cachedImages(#"<a href="https://weyer-eifel.de/a.jpg"><img alt="x" src="https://weyer-eifel.de/a.jpg" loading="lazy"></a><img src="https://example.org/b.png">"#))
+    }
+
     func testMitteilungen() throws {
         XCTAssertEqual("00ab10ff", Push.token(Data([0x00, 0xab, 0x10, 0xff])))
         let on = try XCTUnwrap(JSONSerialization.jsonObject(with: Push.message(token: "ab12", on: true)) as? [String: Any])

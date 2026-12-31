@@ -191,13 +191,13 @@ fun About(store: Data, nav: Nav) {
         Text("Diese App zeigt die Inhalte von weyer-eifel.de, der Internetseite des Eifelortes Weyer. Sie ist ein Entwurf zur Vorstellung im Ort; " +
             "für die Inhalte sind die auf der Internetseite Genannten verantwortlich.")
         Section("Datenschutz")
-        Text("Die App ruft Meldungen, Termine und Seiten direkt von weyer-eifel.de ab und speichert sie auf dem Gerät, damit sie auch ohne Netz lesbar sind. " +
+        Text("Die App zeigt Meldungen, Termine und Seiten von weyer-eifel.de und speichert sie auf dem Gerät, damit sie auch ohne Netz lesbar sind. " +
             "Es gibt kein Konto, keine Werbung und keine Auswertung der Nutzung. Inhalte fremder Dienste (Karten, Videos, Wetter) lädt die App nie von selbst; " +
             "solche Verweise öffnet erst nach Rückfrage der Browser.\n\n" +
             "Kamera: nur zum Lesen von QR-Codes, Bilder verlassen das Gerät nicht.\n" +
             "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
             "Mitteilungen: für Termine und Abfuhrtage, an die erinnert werden soll (die Erinnerung entsteht auf dem Gerät), und – nur nach Anmeldung oben – für neue Meldungen. Dafür speichert api.eifel.cloud die Empfangsadresse des Geräts beim gewählten Push-Weg (Google-Dienste oder Push-App), sonst nichts; mit „Abmelden“ wird sie gelöscht.\n" +
-            "Termine, Abfallkalender, Menü, Vereine und die Orte der Karte kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei weyer-eifel.de und Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
+            "Alle Inhalte kommen über api.eifel.cloud, einen Dienst des Entwicklers dieser App, der sie laufend bei weyer-eifel.de und Abfall+ abholt und Bilder verkleinert; dabei erfährt dieser Dienst die Internetadresse des Geräts und welche Seite angefragt wird. Was dort noch fehlt, holt die App direkt von weyer-eifel.de.\n" +
             "Aktualisierung: Die App fragt einmal am Tag bei api.eifel.cloud nach einer neuen Fassung; geladen wird sie von GitHub (github.com), dabei erfährt GitHub die Internetadresse des Geräts.")
         Section("Karte")
         Text("Kartendaten © OpenStreetMap-Mitwirkende, Open Database License (ODbL), Stand ${runCatching { LocalDate.parse(store.map.date).format(DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMANY)) }.getOrDefault(store.map.date)}. " + store.places.note)

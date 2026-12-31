@@ -1,6 +1,7 @@
 package de.weyer_eifel.app
 
 import de.weyer_eifel.app.data.Distance
+import de.weyer_eifel.app.data.Pages
 import de.weyer_eifel.app.data.Projection
 import de.weyer_eifel.app.data.ScanTarget
 import de.weyer_eifel.app.data.Site
@@ -94,6 +95,15 @@ class SiteTest {
         assertNull(Push.parse("""{"title":"A","url":"https://example.org/"}""")!!.url)
         assertNull(Push.parse("""{"body":"ohne Titel"}"""))
         assertNull(Push.parse("kein JSON"))
+        // Zwischenspeicher der eigenen Schnittstelle
+        assertEquals("https://api.eifel.cloud/api.php?was=seite&url=https%3A%2F%2Fweyer-eifel.de%2Findex.php%2Fa%3Fb%3D1", Site.cached("http://weyer-eifel.de/index.php/a?b=1"))
+        assertEquals("https://api.eifel.cloud/api.php?was=bild&url=https%3A%2F%2Fwww.weyer-eifel.de%2Fimages%2Fa.JPG", Site.cached("https://www.weyer-eifel.de/images/a.JPG"))
+        assertNull(Site.cached("https://www.weyer-eifel.de/images/plan.pdf"))
+        assertNull(Site.cached("https://example.org/a.jpg"))
+        assertEquals("https://example.org/a.jpg", Site.image("https://example.org/a.jpg"))
+        assertEquals("https://www.weyer-eifel.de/index.php/x", Site.image("https://www.weyer-eifel.de/index.php/x"))
+        assertEquals("""<a href="https://weyer-eifel.de/a.jpg"><img alt="x" src="https://api.eifel.cloud/api.php?was=bild&amp;url=https%3A%2F%2Fweyer-eifel.de%2Fa.jpg" loading="lazy"></a><img src="https://example.org/b.png">""",
+            Pages.cachedImages("""<a href="https://weyer-eifel.de/a.jpg"><img alt="x" src="https://weyer-eifel.de/a.jpg" loading="lazy"></a><img src="https://example.org/b.png">"""))
         val key = "B" + "a".repeat(86)
         assertEquals(key, Push.vapid("""{"app":"weyer","vapid":"$key","kanaele":["meldungen"]}"""))
         assertNull(Push.vapid("""{"vapid":"zu kurz"}"""))

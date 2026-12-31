@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.viewinterop.AndroidView
 import coil3.compose.AsyncImage
 import de.weyer_eifel.app.data.Pages
+import de.weyer_eifel.app.data.Site
 import de.weyer_eifel.app.data.Store
 
 /** Leser: eine Seite von weyer-eifel.de in der Gestaltung der App, ohne Skripte und ohne fremde Einbettungen. */
@@ -92,6 +93,6 @@ fun Picture(url: String) {
                 offset = Offset((offset.x + pan.x).coerceIn(-limit.x, limit.x), (offset.y + pan.y).coerceIn(-limit.y, limit.y))
             }
         }) {
-        AsyncImage(url, null, Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y), contentScale = ContentScale.Fit)
+        AsyncImage(Site.image(url), null, Modifier.fillMaxSize().graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y), contentScale = ContentScale.Fit)
     }
 }

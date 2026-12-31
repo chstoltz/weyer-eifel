@@ -88,16 +88,25 @@ final class Store: @unchecked Sendable {
     }
 
     /// Frisch von der Internetseite; schlägt fehl, wenn sie nicht erreichbar ist.
+    /// Seiten von weyer-eifel.de kommen aus dem Zwischenspeicher der eigenen Schnittstelle (schneller); fehlt die Seite dort
+    /// oder antwortet er nicht bald, von der Internetseite selbst.
     func fresh(_ url: String) async throws -> Loaded {
         guard Site.isSource(url), let address = URL(string: Site.secure(url)) else { throw Failure("Fremde Adresse") }
-        let (data, response) = try await session.data(from: address)
-        guard let http = response as? HTTPURLResponse, let final = http.url?.absoluteString, Site.isSource(final), final.hasPrefix("https://") else { throw Failure("Unerwartete Antwort") }
+        var text: String?
+        if let quick = Site.cached(url).flatMap({ URL(string: $0) }) { text = try? await load(URLRequest(url: quick, timeoutInterval: 12), service: true) }
+        if text == nil { text = try await load(URLRequest(url: address), service: false) }
+        guard let text else { throw Failure("Leere Antwort") }
+        try? Data(text.utf8).write(to: file(url), options: .atomic)
+        return Loaded(text: text, time: Date())
+    }
+
+    private func load(_ request: URLRequest, service: Bool) async throws -> String {
+        let (data, response) = try await session.data(for: request)
+        guard let http = response as? HTTPURLResponse, let final = http.url?.absoluteString, service ? final.hasPrefix(Site.service) : Site.isSource(final) && final.hasPrefix("https://") else { throw Failure("Unerwartete Antwort") }
         guard (200..<300).contains(http.statusCode) else { throw Failure("Die Internetseite antwortet mit Fehler \(http.statusCode).") }
         guard !data.isEmpty else { throw Failure("Leere Antwort") }
         guard data.count <= Store.limit else { throw Failure("Die Seite ist zu groß.") }
-        let text = String(data: data, encoding: .utf8) ?? String(decoding: data, as: UTF8.self)
-        try? Data(text.utf8).write(to: file(url), options: .atomic)
-        return Loaded(text: text, time: Date())
+        return String(data: data, encoding: .utf8) ?? String(decoding: data, as: UTF8.self)
     }
 
     // --- kleine Merkzettel auf dem Gerät ---

@@ -176,7 +176,7 @@ fun Dates(store: Store, nav: Nav) {
                     Icon(Icons.AutoMirrored.Filled.OpenInNew, null); Spacer(Modifier.width(6.dp)); Text("Einzelheiten ansehen")
                 }
                 val picture = event.image ?: event.thumb
-                if (picture != null) AsyncImage(picture, "Plakat", Modifier.fillMaxWidth().heightIn(max = 520.dp).clip(RoundedCornerShape(12.dp)).clickable { open = null; nav.open(Screen.Picture(picture)) },
+                if (picture != null) AsyncImage(Site.image(picture), "Plakat", Modifier.fillMaxWidth().heightIn(max = 520.dp).clip(RoundedCornerShape(12.dp)).clickable { open = null; nav.open(Screen.Picture(picture)) },
                     contentScale = ContentScale.Fit)
             }
         }

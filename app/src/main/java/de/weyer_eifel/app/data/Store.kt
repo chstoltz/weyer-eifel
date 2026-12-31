@@ -24,6 +24,8 @@ data class Loaded(val text: String, val time: Long)
  */
 class Store(private val context: Context) {
     private val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).callTimeout(40, TimeUnit.SECONDS).build()
+    /** Für den Zwischenspeicher: Antwortet er nicht bald, ist der direkte Weg schneller. */
+    private val quick = client.newBuilder().connectTimeout(5, TimeUnit.SECONDS).callTimeout(12, TimeUnit.SECONDS).build()
     private val dir = File(context.filesDir, "seiten").apply { mkdirs() }
     private val prefs = context.getSharedPreferences("weyer", Context.MODE_PRIVATE)
 
@@ -38,22 +40,29 @@ class Store(private val context: Context) {
         if (f.isFile) runCatching { Loaded(f.readText(), f.lastModified()) }.getOrNull() else null
     }
 
-    /** Frisch von der Internetseite; schlägt mit IOException fehl, wenn sie nicht erreichbar ist. */
+    /**
+     * Frisch geholt; schlägt mit IOException fehl, wenn die Quelle nicht erreichbar ist. Seiten von weyer-eifel.de kommen aus dem
+     * Zwischenspeicher der eigenen Schnittstelle (schneller); fehlt die Seite dort oder antwortet er nicht, von der Internetseite selbst.
+     */
     suspend fun fresh(url: String): Loaded = withContext(Dispatchers.IO) {
         if (!Site.isSource(url)) throw IOException("Fremde Adresse")
-        val request = Request.Builder().url(Site.secure(url)).header("User-Agent", "WeyerApp/${BuildConfig.VERSION_NAME} (Android)").build()
-        client.newCall(request).execute().use { response ->
+        val text = Site.cached(url)?.let { try { load(quick, it) } catch (_: IOException) { null } } ?: load(client, Site.secure(url))
+        val f = file(url)
+        val tmp = File(dir, f.name + ".neu")
+        tmp.writeText(text)
+        if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
+        Loaded(text, System.currentTimeMillis())
+    }
+
+    private fun load(client: OkHttpClient, address: String): String {
+        val request = Request.Builder().url(address).header("User-Agent", "WeyerApp/${BuildConfig.VERSION_NAME} (Android)").build()
+        return client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("Die Internetseite antwortet mit Fehler ${response.code}.")
             val source = response.body.source()
-            if (!source.request(1) ) throw IOException("Leere Antwort")
+            if (!source.request(1)) throw IOException("Leere Antwort")
             source.request(LIMIT + 1)
             if (source.buffer.size > LIMIT) throw IOException("Die Seite ist zu groß.")
-            val text = source.readString(response.body.contentType()?.charset() ?: Charsets.UTF_8)
-            val f = file(url)
-            val tmp = File(dir, f.name + ".neu")
-            tmp.writeText(text)
-            if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f) }
-            Loaded(text, System.currentTimeMillis())
+            source.readString(response.body.contentType()?.charset() ?: Charsets.UTF_8)
         }
     }
 

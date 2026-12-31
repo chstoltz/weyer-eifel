@@ -121,7 +121,7 @@ struct Picture: View {
     var fit = false
 
     var body: some View {
-        AsyncImage(url: URL(string: url)) { phase in
+        AsyncImage(url: URL(string: Site.image(url))) { phase in
             if let image = phase.image {
                 image.resizable().aspectRatio(contentMode: fit ? .fit : .fill)
             } else {

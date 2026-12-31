@@ -4,7 +4,7 @@ Android-App in Kotlin mit Jetpack Compose, ein Modul (`app`), Paket `de.weyer_ei
 
 ## Woher die Inhalte kommen
 
-Die App hat keinen eigenen Server. Sie liest die öffentliche Internetseite:
+Die App zeigt die öffentliche Internetseite. Alles kommt über die eigene Schnittstelle (siehe unten); nur was dort fehlt, holt sie direkt:
 
 | Inhalt | Quelle | Code |
 |---|---|---|
@@ -35,6 +35,11 @@ holen soll, und reicht es als JSON weiter (`api.php`); `stand` sagt jeweils, wan
   passende Art in der Terminliste oder ist leer.
 - `was=app`: die neueste Veröffentlichung bei GitHub (`tag_name`, `body`, `assets`), damit nicht jedes Gerät GitHub selbst fragt
   (dort gilt eine Grenze je Internetanschluss). Nach einer Veröffentlichung auf dem Server `php cron.php app` ausführen.
+- `was=seite&url=…` und `was=bild&url=…`: Zwischenspeicher für weyer-eifel.de. Der Dienst holt Seiten (stündlich), den Feed
+  (alle 10 Minuten) und die Bilder (verkleinert auf höchstens 1600 Pixel, als WebP) und reicht sie weiter – schneller als die
+  Internetseite selbst. `Site.cached()` bildet die Adresse; `Store.fresh()` fragt zuerst dort und holt nur, was dort (noch) fehlt, von
+  der Internetseite. Was eine App anfragt und fehlt, merkt der Dienst vor und holt es im nächsten Lauf. Die Apps bereiten die Seiten
+  weiter selbst auf (`data/Page.kt`); Bilder im Text lädt `Pages.cachedImages()` über den Zwischenspeicher.
 - `was=abfall`: Abfall+ (Abfallkalender des Kreises) hat keine dokumentierte Schnittstelle. Der Dienst holt die Termine für Weyer:
   `{"stand": …, "termine": [{"datum": "2027-01-07", "art": "Restabfall"}]}`.
 

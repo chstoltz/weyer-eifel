@@ -1,6 +1,7 @@
 package de.weyer_eifel.app.data
 
 import java.net.URI
+import java.net.URLEncoder
 
 /** Adressen von weyer-eifel.de und was ein Verweis für die App bedeutet. Reine Logik, ohne Android. */
 object Site {
@@ -40,6 +41,19 @@ object Site {
     /** Darf die App diese Adresse von sich aus abrufen? Die Internetseite des Ortes und die eigene Schnittstelle. */
     fun isSource(url: String): Boolean = isOwn(url) || url in api
 
+    /**
+     * Dieselbe Seite oder dasselbe Bild aus dem Zwischenspeicher der eigenen Schnittstelle: Sie antwortet schneller als die
+     * Internetseite und liefert Bilder verkleinert. Null für fremde Adressen und für Dateien (PDF usw.).
+     */
+    fun cached(url: String): String? {
+        if (!isOwn(url)) return null
+        val kind = if (isImage(url)) "bild" else if (extension(url) in pages) "seite" else return null
+        return API + kind + "&url=" + URLEncoder.encode(secure(url), "UTF-8")
+    }
+
+    /** Adresse, von der ein Bild geladen wird: eigene Bilder aus dem Zwischenspeicher (er leitet zur Internetseite um, solange es fehlt). */
+    fun image(url: String): String = if (isImage(url)) cached(url) ?: url else url
+
     /** Eigene Adressen immer verschlüsselt abrufen (die Tafeln im Ort tragen http://). */
     fun secure(url: String): String = if (isOwn(url) && url.startsWith("http://", true)) "https://" + url.substring(7) else url
 
@@ -51,6 +65,7 @@ object Site {
         return (path.isEmpty() || path == "/index.php") && u.query.isNullOrEmpty()
     }
 
+    private val pages = setOf("", "php", "html")
     private fun extension(url: String): String = uri(url)?.path.orEmpty().substringAfterLast('/').substringAfterLast('.', "").lowercase()
     fun isImage(url: String): Boolean = extension(url) in images
     fun isDocument(url: String): Boolean = extension(url) in documents

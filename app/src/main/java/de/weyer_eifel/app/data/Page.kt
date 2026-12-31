@@ -168,8 +168,15 @@ td,th{padding:6px 8px;border:1px solid ${c.line};vertical-align:top;text-align:l
 .x-extern{border:1px solid ${c.line};border-radius:12px;padding:12px 14px;background:${c.card}}
 </style></head><body>
 ${if (page.title.isEmpty()) "" else "<h1>" + escape(page.title) + "</h1>"}
-${page.body}
+${cachedImages(page.body)}
 </body></html>"""
+
+    private val picture = Regex("""(<img\b[^>]*?\ssrc=")([^"]+)(")""")
+
+    /** Bilder der Internetseite über den Zwischenspeicher laden ([Site.image]); Verweise auf das große Bild bleiben, wie sie sind. */
+    fun cachedImages(body: String): String = picture.replace(body) { m ->
+        m.groupValues[1] + Site.image(m.groupValues[2].replace("&amp;", "&")).replace("&", "&amp;") + m.groupValues[3]
+    }
 
     private fun escape(text: String) = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 }

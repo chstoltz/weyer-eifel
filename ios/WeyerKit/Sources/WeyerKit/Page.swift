@@ -180,6 +180,18 @@ public enum Pages {
     }
 
     /// Vollständiges Dokument für die Anzeige: eigenes Aussehen, keine Skripte, nur Bilder über verschlüsselte Verbindungen.
+    /// Bilder der Internetseite über den Zwischenspeicher laden (`Site.image`); Verweise auf das große Bild bleiben, wie sie sind.
+    public static func cachedImages(_ body: String) -> String {
+        guard let re = try? NSRegularExpression(pattern: #"(<img\b[^>]*?\ssrc=")([^"]+)(")"#) else { return body }
+        var result = body
+        for m in re.matches(in: body, range: NSRange(body.startIndex..., in: body)).reversed() {
+            guard let range = Range(m.range(at: 2), in: result) else { continue }
+            let url = String(result[range]).replacingOccurrences(of: "&amp;", with: "&")
+            result.replaceSubrange(range, with: Site.image(url).replacingOccurrences(of: "&", with: "&amp;"))
+        }
+        return result
+    }
+
     public static func document(_ page: Page, _ c: PageColors) -> String {
         let heading = page.title.isEmpty ? "" : "<h1>" + escape(page.title) + "</h1>"
         return """
@@ -208,7 +220,7 @@ public enum Pages {
         .x-extern{border:1px solid \(c.line);border-radius:12px;padding:12px 14px;background:\(c.card)}
         </style></head><body>
         \(heading)
-        \(page.body)
+        \(cachedImages(page.body))
         </body></html>
         """
     }
