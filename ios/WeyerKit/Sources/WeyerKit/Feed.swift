@@ -21,7 +21,8 @@ public enum Feed {
         // Keine fremden Bestandteile nachladen
         parser.shouldResolveExternalEntities = false
         parser.delegate = reader
-        guard parser.parse() else { throw Unreadable() }
+        // Nicht allein auf das Ergebnis von parse() verlassen: ältere Fassungen von Foundation unter Linux melden bei abgebrochenem Text Erfolg
+        guard parser.parse(), reader.complete, !reader.failed else { throw Unreadable() }
         return reader.items.compactMap { item in
             let title = item["title"] ?? ""
             guard !title.isEmpty, let link = Site.absolute(item["link"] ?? ""), Site.isOwn(link) else { return nil }
@@ -43,9 +44,14 @@ public enum Feed {
         var items: [[String: String]] = []
         private var current: [String: String]?
         private var text = ""
+        private var depth = 0
+        /// Das äußerste Element wurde geschlossen
+        private(set) var complete = false
+        private(set) var failed = false
 
         func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String: String]) {
             if elementName == "item" { current = [:] }
+            depth += 1
             text = ""
         }
 
@@ -61,6 +67,10 @@ public enum Feed {
                 current?[elementName] = text.trimmed
             }
             text = ""
+            depth -= 1
+            if depth == 0 { complete = true }
         }
+
+        func parser(_ parser: XMLParser, parseErrorOccurred parseError: Error) { failed = true }
     }
 }
