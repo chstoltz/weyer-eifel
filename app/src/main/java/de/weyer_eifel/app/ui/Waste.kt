@@ -1,5 +1,9 @@
 package de.weyer_eifel.app.ui
 
+import android.Manifest
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +27,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -34,12 +39,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.weyer_eifel.app.data.Pickup
 import de.weyer_eifel.app.data.Site
 import de.weyer_eifel.app.data.Store
 import de.weyer_eifel.app.data.Waste
+import de.weyer_eifel.app.work.Reminders
+import de.weyer_eifel.app.work.WasteReminder
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -73,6 +81,16 @@ fun Pickups(store: Store) {
     var reload by remember { mutableIntStateOf(0) }
     val loaded by rememberLoaded(store, Site.WASTE, reload) { Waste.parse(it) }
     var hidden by remember { mutableStateOf(store.strings(Store.WASTE_HIDDEN)) }
+    val context = LocalContext.current
+    var remind by remember { mutableStateOf(store.flag(Store.WASTE_REMIND)) }
+    fun switch(on: Boolean) {
+        store.flag(Store.WASTE_REMIND, on)
+        WasteReminder.set(context, on)
+        remind = on
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) switch(true) else Toast.makeText(context, "Ohne die Erlaubnis für Mitteilungen kann die App nicht erinnern.", Toast.LENGTH_LONG).show()
+    }
 
     when (val state = loaded) {
         Load.Busy -> Busy()
@@ -96,6 +114,15 @@ fun Pickups(store: Store) {
                                     FilterChip(on, { store.toggle(Store.WASTE_HIDDEN, kind, on); hidden = store.strings(Store.WASTE_HIDDEN) }, { Text(kind) }, leadingIcon = { Dot(kind) })
                                 }
                             }
+                        }
+                    }
+                    item {
+                        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Am Vorabend erinnern", style = MaterialTheme.typography.titleMedium)
+                                Text("Mitteilung gegen 18 Uhr, nur für die eingeblendeten Abfallarten", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            Switch(remind, { on -> if (on && !Reminders.allowed(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS) else switch(on) })
                         }
                     }
                     if (shown.isEmpty()) item { Text("Zurzeit sind keine Abfuhrtermine eingetragen.", Modifier.padding(24.dp)) }

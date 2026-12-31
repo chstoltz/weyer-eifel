@@ -74,8 +74,10 @@ class Store(private val context: Context) {
 
     /** Tafeln und Trödelstände: der zuletzt von `Site.PLACES` geholte Stand, sonst der mitgelieferte. */
     val places: Places by lazy {
-        runCatching { Places.parse(file(Site.PLACES).readText()) }.getOrNull()?.takeIf { it.stations.isNotEmpty() }
-            ?: Places.parse(context.assets.open("orte.json").bufferedReader().use { it.readText() })
+        val bundled = Places.parse(context.assets.open("orte.json").bufferedReader().use { it.readText() })
+        val newer = runCatching { Places.parse(file(Site.PLACES).readText()) }.getOrNull()?.takeIf { it.stations.isNotEmpty() }
+        // Ein Stand von vor dieser Fassung kennt die Führer noch nicht
+        if (newer == null) bundled else if (newer.guides.isEmpty()) newer.copy(guides = bundled.guides) else newer
     }
 
     /** Sieht höchstens einmal am Tag nach neuen Orten; sie gelten ab dem nächsten Start der App. */
@@ -93,6 +95,8 @@ class Store(private val context: Context) {
         const val REMIND = "erinnern"
         /** Abfallarten, die im Abfallkalender ausgeblendet sind. */
         const val WASTE_HIDDEN = "abfall-aus"
+        /** Am Vorabend an die Abfuhr erinnern. */
+        const val WASTE_REMIND = "abfall-erinnern"
     }
 }
 
@@ -102,7 +106,7 @@ data class Station(val nr: String, val name: String, val lat: Double, val lon: D
 /** Stände des Dorftrödels, wie sie der Veranstalter als Karte veröffentlicht hat (ohne Namen). */
 data class FleaMarket(val title: String, val date: String, val time: String, val stands: List<Pair<Double, Double>>)
 
-data class Places(val note: String, val stations: List<Station>, val market: FleaMarket) {
+data class Places(val note: String, val stations: List<Station>, val market: FleaMarket, val guides: Map<String, Guide> = emptyMap()) {
     companion object {
         fun parse(json: String): Places {
             val o = JSONObject(json)
@@ -113,6 +117,7 @@ data class Places(val note: String, val stations: List<Station>, val market: Fle
                 o.optString("hinweis"),
                 (0 until s.length()).map { s.getJSONObject(it) }.map { Station(it.getString("nr"), it.getString("name"), it.getDouble("lat"), it.getDouble("lon")) },
                 FleaMarket(t.getString("titel"), t.getString("datum"), t.getString("zeit"), (0 until stands.length()).map { stands.getJSONArray(it) }.map { it.getDouble(0) to it.getDouble(1) }),
+                Guide.parse(o.optJSONObject("fuehrer")),
             )
         }
     }
@@ -135,6 +140,7 @@ class MapData(
     val houses: List<FloatArray>,
     val ways: List<Way>,
     val pois: List<Poi>,
+    val routes: List<Route>,
 ) {
     companion object {
         private fun floats(a: JSONArray) = FloatArray(a.length()) { a.getDouble(it).toFloat() }
@@ -145,6 +151,7 @@ class MapData(
             val o = JSONObject(json)
             val w = o.getJSONArray("wege")
             val p = o.getJSONArray("punkte")
+            val r = o.optJSONArray("routen") ?: JSONArray()
             return MapData(
                 Projection(o.getDouble("lat0"), o.getDouble("lon0")),
                 floats(o.getJSONArray("box")),
@@ -155,6 +162,7 @@ class MapData(
                 lines(o.getJSONArray("haus")),
                 (0 until w.length()).map { w.getJSONObject(it) }.map { Way(it.getInt("k"), it.optString("n").ifEmpty { null }, floats(it.getJSONArray("p"))) },
                 (0 until p.length()).map { p.getJSONObject(it) }.map { Poi(it.getString("t"), it.optString("n").ifEmpty { null }, Spot(it.getDouble("x").toFloat(), it.getDouble("y").toFloat())) },
+                (0 until r.length()).map { r.getJSONObject(it) }.map { Route(it.getString("n"), it.getDouble("km"), it.optBoolean("rund"), lines(it.getJSONArray("p"))) },
             )
         }
     }

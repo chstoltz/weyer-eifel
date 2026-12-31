@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import de.weyer_eifel.app.data.Distance
+import de.weyer_eifel.app.data.Guide
 import de.weyer_eifel.app.data.MapData
 import de.weyer_eifel.app.data.Spot
 import de.weyer_eifel.app.data.Station
@@ -84,10 +85,24 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** Was die Karte zeigt. */
-enum class Layer(val title: String) { Trail("Geschichtspfad"), Rest("Bänke und Rastplätze"), Market("Standkarte Dorftrödel") }
+enum class Layer(val title: String) {
+    Trail("Geschichtspfad"), Rest("Bänke und Rastplätze"), Market("Standkarte Dorftrödel"), Sights("Sehenswertes"), Hiking("Wanderwege"), Bus("Haltestellen");
+
+    companion object {
+        /** Ebene zu ihrem Namen in orte.json; null, wenn es keine gibt. */
+        fun of(key: String): Layer? = when (key) {
+            Guide.SIGHTS -> Sights
+            "wandern" -> Hiking
+            "bus" -> Bus
+            "rast" -> Rest
+            else -> null
+        }
+    }
+}
 
 enum class Kind(val label: String, val radius: Float) {
-    Station("Tafel", 13f), Bench("Bank", 6f), Rest("Rastplatz, Hütte", 8f), View("Aussicht", 8f), Parking("Parkplatz", 9f), Stand("Stand", 7f);
+    Station("Tafel", 13f), Bench("Bank", 6f), Rest("Rastplatz, Hütte", 8f), View("Aussicht", 8f), Parking("Parkplatz", 9f), Stand("Stand", 7f),
+    Sight("Sehenswertes", 11f), Stop("Haltestelle", 10f);
 
     fun color(primary: Color, accent: Color): Color = when (this) {
         Station -> primary
@@ -96,6 +111,8 @@ enum class Kind(val label: String, val radius: Float) {
         Rest -> Color(0xFF2E7D32)
         View -> Color(0xFF6A4FB3)
         Parking -> Color(0xFF546E7A)
+        Sight -> accent
+        Stop -> Color(0xFF00796B)
     }
 }
 
@@ -123,6 +140,11 @@ object Markers {
                     else -> null
                 }
             } + parking
+            Layer.Sights -> store.places.guides[Guide.SIGHTS]?.entries.orEmpty().filter { it.lat != null && it.lon != null }.map {
+                Marker(listOf(it.title), Kind.Sight, map.projection.spot(it.lat!!, it.lon!!), "", it.title, it.text.substringBefore(". ").trimEnd('.') + ".")
+            }.filter { it.spot.x in map.box[0]..map.box[2] && it.spot.y in map.box[1]..map.box[3] } + parking
+            Layer.Hiking -> parking
+            Layer.Bus -> map.pois.filter { it.type == "bus" }.map { Marker(emptyList(), Kind.Stop, it.spot, "H", it.name ?: "Haltestelle", "Bushaltestelle") }
             Layer.Market -> store.places.market.stands.map { (lat, lon) -> Marker(emptyList(), Kind.Stand, map.projection.spot(lat, lon), "", "Stand", store.places.market.title) } + parking
         }
     }
@@ -173,6 +195,7 @@ private class Shapes(map: MapData) {
     val streams = lines(map.streams)
     val houses = Path().also { p -> for (h in map.houses) { trace(p, h); p.close() } }
     val ways = (0..4).map { k -> lines(map.ways.filter { it.kind == k }.map { it.points }) }
+    val routes = map.routes.map { it.name to lines(it.parts) }
     val labels = map.ways.filter { it.name != null }.groupBy { it.name!! }.map { (name, list) -> label(name, list.maxBy { length(it.points) }.points) }
 
     class Label(val name: String, val spot: Spot, val angle: Float, val length: Float)
@@ -239,6 +262,9 @@ fun MapScreen(store: Store, layer: Layer, focus: String?) {
     val map = store.map
     val markers = remember(layer) { Markers.of(store, layer) }
     var selected by remember(layer, focus) { mutableStateOf(markers.firstOrNull { focus != null && focus in it.ids }) }
+    // Wanderwege: alle zeigen, den gewählten hervorheben
+    val routes = if (layer == Layer.Hiking) map.routes else emptyList()
+    val route = routes.firstOrNull { it.name == focus }
     val camera = remember(layer) { Camera() }
     var placed by remember(layer, focus) { mutableStateOf(false) }
 
@@ -263,10 +289,14 @@ fun MapScreen(store: Store, layer: Layer, focus: String?) {
             placed = true
             val target = selected
             if (target != null) { camera.x = target.spot.x; camera.y = target.spot.y; camera.scale = 1.8f * density; camera.limit(map.box, density) }
-            else camera.fit(markers.filter { it.kind != Kind.Parking }.map { it.spot }, map.box, density)
+            else {
+                val spots = route?.parts?.flatMap { p -> (0 until p.size / 2).map { i -> Spot(p[2 * i], p[2 * i + 1]) } }?.filter { it.x in map.box[0]..map.box[2] && it.y in map.box[1]..map.box[3] }
+                    ?: markers.filter { it.kind != Kind.Parking }.map { it.spot }
+                camera.fit(spots.ifEmpty { listOf(Spot(map.box[0], map.box[1]), Spot(map.box[2], map.box[3])) }, map.box, density)
+            }
         }
     }) {
-        MapView(map, markers, selected, if (inside) me else null, camera, Modifier.fillMaxSize()) { selected = it }
+        MapView(map, markers, selected, if (inside) me else null, camera, routes.isNotEmpty(), route?.name, Modifier.fillMaxSize()) { selected = it }
 
         Surface(Modifier.align(Alignment.TopStart).padding(6.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f), shape = RoundedCornerShape(6.dp)) {
             Text("© OpenStreetMap-Mitwirkende", Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall)
@@ -279,7 +309,14 @@ fun MapScreen(store: Store, layer: Layer, focus: String?) {
             SmallFloatingActionButton(onClick = { camera.zoom(1.6f, Offset(camera.size.width / 2f, camera.size.height / 2f), Offset.Zero, map.box, density) }) { Icon(Icons.Filled.Add, "Vergrößern") }
             SmallFloatingActionButton(onClick = { camera.zoom(1 / 1.6f, Offset(camera.size.width / 2f, camera.size.height / 2f), Offset.Zero, map.box, density) }) { Icon(Icons.Filled.Remove, "Verkleinern") }
         }
-        if (selected == null) Surface(Modifier.align(Alignment.BottomStart).padding(10.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), shape = RoundedCornerShape(12.dp)) {
+        if (selected == null && route != null) Card(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), elevation = CardDefaults.cardElevation(6.dp)) {
+            Column(Modifier.padding(14.dp)) {
+                Text(route.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(route.label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (selected == null && route == null) Surface(Modifier.align(Alignment.BottomStart).padding(10.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), shape = RoundedCornerShape(12.dp)) {
             Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 for (kind in Kind.entries.filter { k -> markers.any { it.kind == k } }) Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(10.dp).clip(CircleShape).background(kind.color(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary)))
@@ -308,7 +345,7 @@ fun MapScreen(store: Store, layer: Layer, focus: String?) {
 }
 
 @Composable
-private fun MapView(map: MapData, markers: List<Marker>, selected: Marker?, me: Spot?, camera: Camera, modifier: Modifier, onSelect: (Marker?) -> Unit) {
+private fun MapView(map: MapData, markers: List<Marker>, selected: Marker?, me: Spot?, camera: Camera, hiking: Boolean, route: String?, modifier: Modifier, onSelect: (Marker?) -> Unit) {
     val density = LocalDensity.current.density
     val colors = mapColors()
     val scheme = MaterialTheme.colorScheme
@@ -336,6 +373,12 @@ private fun MapView(map: MapData, markers: List<Marker>, selected: Marker?, me: 
             val widths = floatArrayOf(max(7f, 3.2f * density / s), max(5f, 2.2f * density / s), max(3f, 1.2f * density / s))
             for (k in 2 downTo 0) drawPath(shapes.ways[k], colors.casing, style = Stroke(widths[k] + 1.6f * density / s, cap = StrokeCap.Round, join = StrokeJoin.Round))
             for (k in 2 downTo 0) drawPath(shapes.ways[k], if (k == 0) colors.main else colors.road, style = Stroke(widths[k], cap = StrokeCap.Round, join = StrokeJoin.Round))
+            if (hiking) {
+                // Ohne Auswahl alle Wege kräftig, sonst der gewählte kräftig und die übrigen blass
+                for ((name, path) in shapes.routes) if (name != route) drawPath(path, scheme.tertiary.copy(alpha = if (route == null) 0.75f else 0.25f),
+                    style = Stroke(3f * density / s, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                for ((name, path) in shapes.routes) if (name == route) drawPath(path, scheme.tertiary, style = Stroke(5f * density / s, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
         }
 
         // Straßennamen, sobald sie auf den Weg passen

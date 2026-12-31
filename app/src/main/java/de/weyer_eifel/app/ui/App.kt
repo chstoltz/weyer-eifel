@@ -53,6 +53,9 @@ sealed interface Screen {
     data object Trail : Screen
     data object Market : Screen
     data object Pickups : Screen
+    data class Guide(val key: String) : Screen
+    data object Hikes : Screen
+    data object Clubs : Screen
     data object Scan : Screen
     data object About : Screen
     data class Section(val title: String, val items: List<MenuItem>) : Screen
@@ -74,9 +77,13 @@ class Nav(private val context: Context) {
     var ask by mutableStateOf<String?>(null)
     /** Text eines QR-Codes, der kein Verweis ist. */
     var note by mutableStateOf<String?>(null)
+    /** Art, auf die die Terminliste gerade eingeschränkt ist; leer zeigt alle. */
+    var category by mutableStateOf("")
 
     fun open(screen: Screen) { if (stack.lastOrNull() != screen) stack.add(screen) }
     fun back() { stack.removeLastOrNull() }
+    /** Zurück zu einem der vier Bereiche. */
+    fun home(to: Tab) { stack.clear(); tab = to }
 
     /** Verweis aus einer Seite, einer Meldung oder einem QR-Code. Eigene Seiten bleiben in der App, alles Fremde erst nach Rückfrage. */
     fun link(url: String) {
@@ -127,7 +134,7 @@ fun App(store: Store, link: String?, start: (Nav) -> Unit = {}, onLinkOpened: ()
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(title(top, nav.tab), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = { Text(title(top, nav.tab, store), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     navigationIcon = { if (top != null) IconButton(onClick = nav::back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Zurück") } },
                     actions = {
                         if (top is Screen.Reader) {
@@ -150,7 +157,7 @@ fun App(store: Store, link: String?, start: (Nav) -> Unit = {}, onLinkOpened: ()
                         Tab.News -> News(store, nav)
                         Tab.Dates -> Dates(store, nav)
                         Tab.Discover -> Discover(store, nav)
-                        Tab.Service -> Service(nav)
+                        Tab.Service -> Service(store, nav)
                     }
                     is Screen.Reader -> Reader(store, top.url, nav)
                     is Screen.Picture -> Picture(top.url)
@@ -158,6 +165,9 @@ fun App(store: Store, link: String?, start: (Nav) -> Unit = {}, onLinkOpened: ()
                     Screen.Trail -> Trail(store, nav)
                     Screen.Market -> Market(store, nav)
                     Screen.Pickups -> Pickups(store)
+                    is Screen.Guide -> GuideScreen(store, top.key, nav)
+                    Screen.Hikes -> Hikes(store, nav)
+                    Screen.Clubs -> ClubList(store, nav)
                     Screen.About -> About(store, nav)
                     is Screen.Section -> SectionList(top, nav)
                     Screen.Scan -> Unit
@@ -185,7 +195,7 @@ fun App(store: Store, link: String?, start: (Nav) -> Unit = {}, onLinkOpened: ()
     }
 }
 
-private fun title(top: Screen?, tab: Tab): String = when (top) {
+private fun title(top: Screen?, tab: Tab, store: Store): String = when (top) {
     null -> if (tab == Tab.News) "Weyer" else tab.label
     is Screen.Reader -> "Weyer"
     is Screen.Picture -> "Bild"
@@ -193,6 +203,9 @@ private fun title(top: Screen?, tab: Tab): String = when (top) {
     Screen.Trail -> "Geschichtspfad"
     Screen.Market -> "Dorftrödel"
     Screen.Pickups -> "Abfallkalender"
+    is Screen.Guide -> store.places.guides[top.key]?.title ?: "Weyer"
+    Screen.Hikes -> "Wanderwege"
+    Screen.Clubs -> "Vereine"
     Screen.About -> "Über die App"
     is Screen.Section -> top.title
     Screen.Scan -> ""

@@ -121,37 +121,300 @@
   "datum": "2026-09-27",
   "zeit": "10–16 Uhr",
   "staende": [
-   [50.5397, 6.65003],
-   [50.53958, 6.64829],
-   [50.539, 6.6503],
-   [50.53882, 6.65147],
-   [50.5387, 6.65182],
-   [50.5386, 6.64898],
-   [50.5381, 6.65152],
-   [50.53789, 6.65003],
-   [50.53787, 6.65026],
-   [50.53791, 6.65285],
-   [50.53783, 6.65054],
-   [50.53772, 6.64811],
-   [50.53765, 6.6484],
-   [50.53764, 6.65198],
-   [50.53715, 6.651],
-   [50.53698, 6.65294],
-   [50.53681, 6.64991],
-   [50.53664, 6.65172],
-   [50.53658, 6.64998],
-   [50.53651, 6.64873],
-   [50.53648, 6.64841],
-   [50.53602, 6.65165],
-   [50.53595, 6.65192],
-   [50.53569, 6.65036],
-   [50.53549, 6.65076],
-   [50.53533, 6.65044],
-   [50.53441, 6.65077],
-   [50.53405, 6.65072],
-   [50.53375, 6.65095],
-   [50.53333, 6.65052],
-   [50.53307, 6.65056]
+   [
+    50.5397,
+    6.65003
+   ],
+   [
+    50.53958,
+    6.64829
+   ],
+   [
+    50.539,
+    6.6503
+   ],
+   [
+    50.53882,
+    6.65147
+   ],
+   [
+    50.5387,
+    6.65182
+   ],
+   [
+    50.5386,
+    6.64898
+   ],
+   [
+    50.5381,
+    6.65152
+   ],
+   [
+    50.53789,
+    6.65003
+   ],
+   [
+    50.53787,
+    6.65026
+   ],
+   [
+    50.53791,
+    6.65285
+   ],
+   [
+    50.53783,
+    6.65054
+   ],
+   [
+    50.53772,
+    6.64811
+   ],
+   [
+    50.53765,
+    6.6484
+   ],
+   [
+    50.53764,
+    6.65198
+   ],
+   [
+    50.53715,
+    6.651
+   ],
+   [
+    50.53698,
+    6.65294
+   ],
+   [
+    50.53681,
+    6.64991
+   ],
+   [
+    50.53664,
+    6.65172
+   ],
+   [
+    50.53658,
+    6.64998
+   ],
+   [
+    50.53651,
+    6.64873
+   ],
+   [
+    50.53648,
+    6.64841
+   ],
+   [
+    50.53602,
+    6.65165
+   ],
+   [
+    50.53595,
+    6.65192
+   ],
+   [
+    50.53569,
+    6.65036
+   ],
+   [
+    50.53549,
+    6.65076
+   ],
+   [
+    50.53533,
+    6.65044
+   ],
+   [
+    50.53441,
+    6.65077
+   ],
+   [
+    50.53405,
+    6.65072
+   ],
+   [
+    50.53375,
+    6.65095
+   ],
+   [
+    50.53333,
+    6.65052
+   ],
+   [
+    50.53307,
+    6.65056
+   ]
   ]
+ },
+ "fuehrer": {
+  "sehenswert": {
+   "titel": "Sehenswertes",
+   "text": "Ziele in und um Weyer. Die Karte zeigt, wo sie liegen; „Route“ übergibt das Ziel an die Karten-App des Geräts.",
+   "eintraege": [
+    {
+     "titel": "Kakushöhle",
+     "text": "Große, frei zugängliche Höhle im Kartsteinfelsen bei Dreimühlen. Schon Neandertaler hielten sich hier auf. Ein kurzer Rundweg (rund 600 m, mit Treppen) führt um den Felsen; Tafeln erzählen von den Funden.",
+     "lat": 50.54502,
+     "lon": 6.66012,
+     "karte": "sehenswert",
+     "link": "https://www.weyer-eifel.de/index.php/geschichte/kakushoehlen"
+    },
+    {
+     "titel": "Eifel-Blick Brehberg",
+     "text": "Der Brehberg südwestlich des Ortes ist mit 525 m der höchste Punkt im Stadtgebiet Mechernich. Vom Aussichtspunkt reicht der Blick weit über das Eifelvorland.",
+     "lat": 50.53364,
+     "lon": 6.63866,
+     "karte": "sehenswert"
+    },
+    {
+     "titel": "Pfarrkirche St. Cyriakus",
+     "text": "1187 erstmals erwähnt, um 1500 zur dreischiffigen Hallenkirche umgebaut. Sie liegt etwas außerhalb am Ortsrand und ist Start und Ziel des Geschichtspfads.",
+     "lat": 50.54241,
+     "lon": 6.65045,
+     "karte": "sehenswert",
+     "link": "https://www.weyer-eifel.de/index.php/ort/die-kirche"
+    },
+    {
+     "titel": "Burg Weyer",
+     "text": "Von der Weyerer Burg sind nur Reste erhalten. Die Tafeln 4a und 4b des Geschichtspfads erzählen von der Burg und ihren Herren.",
+     "lat": 50.53761,
+     "lon": 6.65173,
+     "karte": "sehenswert",
+     "link": "https://www.weyer-eifel.de/index.php/geschichte/die-burg"
+    },
+    {
+     "titel": "Aquäduktbrücke des Römerkanals",
+     "text": "Bauwerk der römischen Eifelwasserleitung, die Köln mit Wasser aus der Eifel versorgte. Der Römerkanal-Wanderweg führt daran vorbei.",
+     "lat": 50.54711,
+     "lon": 6.64225,
+     "karte": "sehenswert"
+    }
+   ]
+  },
+  "geschichte": {
+   "titel": "Geschichte kompakt",
+   "text": "Die wichtigsten Daten aus mehr als 1150 Jahren. Die vollständige Zeittafel steht auf der Internetseite.",
+   "eintraege": [
+    {
+     "jahr": "vor rund 100 000 Jahren",
+     "titel": "Neandertaler am Kartstein",
+     "text": "Menschen nutzen die Kartsteinhöhle, die heutige Kakushöhle."
+    },
+    {
+     "jahr": "871",
+     "titel": "Erste Erwähnung",
+     "text": "Am 20. Oktober 871 wird Weyer als „Uilla Uiueri“ erstmals in einer Urkunde genannt."
+    },
+    {
+     "jahr": "893",
+     "titel": "Prümer Urbar",
+     "text": "Das Güterverzeichnis der Abtei Prüm nennt deren Besitz und Rechte in Weyer."
+    },
+    {
+     "jahr": "1187",
+     "titel": "Pfarrkirche St. Cyriakus",
+     "text": "Die Kirche wird erstmals schriftlich erwähnt."
+    },
+    {
+     "jahr": "1246",
+     "titel": "An Kurköln",
+     "text": "Mit der Hochstadenschen Schenkung kommt Weyer an das Erzbistum Köln."
+    },
+    {
+     "jahr": "1615",
+     "titel": "Pest",
+     "text": "Im Kirchspiel Weyer sterben 250 Menschen."
+    },
+    {
+     "jahr": "1677",
+     "titel": "Der Ort brennt",
+     "text": "Französische Truppen äschern Weyer ein. Nur drei Häuser und die Pfarrkirche überstehen den Brand."
+    },
+    {
+     "jahr": "1794",
+     "titel": "Französische Zeit",
+     "text": "Die französische Armee besetzt den Ort; später wird Weyer preußisch."
+    },
+    {
+     "jahr": "1969",
+     "titel": "Stadtteil von Mechernich",
+     "text": "Am 1. Juli 1969 wird Weyer nach Mechernich eingemeindet."
+    },
+    {
+     "jahr": "1985",
+     "titel": "Das Wappen",
+     "bild": "wappen",
+     "text": "Entworfen 1984 von Anton Könen, 1985 genehmigt. Es verbindet Zeichen der Kurkölner Landesherren, der Herren von Weyer und der Herren von Weichs."
+    },
+    {
+     "titel": "Mehr erfahren",
+     "text": "Die ausführliche Zeittafel und die Ortsgeschichte stehen auf der Internetseite; der Geschichtspfad führt zu den Tafeln im Ort.",
+     "link": "https://www.weyer-eifel.de/index.php/geschichte/zeittafel",
+     "linktext": "Zeittafel"
+    }
+   ]
+  },
+  "anreise": {
+   "titel": "Anreise und Parken",
+   "text": "Weyer liegt in der Nordeifel, zwischen Mechernich und Nettersheim.",
+   "eintraege": [
+    {
+     "titel": "Mit dem Auto",
+     "text": "Über die A 1, Anschlussstelle Nettersheim. Die Landesstraße 115 führt durch den Ort.",
+     "lat": 50.5378,
+     "lon": 6.651
+    },
+    {
+     "titel": "Parken",
+     "text": "Parkplätze gibt es im Ort, an der Kirche und an der Kakushöhle. Die Karte zeigt sie mit einem P.",
+     "karte": "wandern"
+    },
+    {
+     "titel": "Mit dem Bus",
+     "text": "Die Linie 830 verbindet Weyer mit Mechernich und Zingsheim, meist als Rufbus.",
+     "fuehrer": "bus"
+    },
+    {
+     "titel": "Übernachten",
+     "text": "Ferienwohnungen im Ort nennt die Internetseite.",
+     "link": "https://www.weyer-eifel.de/index.php/tourismus/ferienwohnungen",
+     "linktext": "Ferienwohnungen"
+    },
+    {
+     "titel": "Rasten",
+     "text": "Bänke, Hütten und Rastplätze rund um den Ort.",
+     "karte": "rast"
+    }
+   ]
+  },
+  "bus": {
+   "titel": "Bus",
+   "text": "Angaben der Internetseite, ohne Gewähr. Den aktuellen Fahrplan nennt die Seite zum Busfahrplan.",
+   "eintraege": [
+    {
+     "titel": "Linie 830 (RVK)",
+     "text": "Mechernich Bf – Vussem – Eiserfey – Dreimühlen – Weyer (– Zingsheim). Fährt überwiegend als TaxiBusPlus: nur nach Bestellung, ohne Zuschlag, spätestens 30 Minuten vor Abfahrt.",
+     "tel": "+49244199454545",
+     "link": "https://www.weyer-eifel.de/index.php/aktuelles/busfahrplan",
+     "linktext": "Fahrplan"
+    },
+    {
+     "titel": "Linie 827",
+     "text": "Einzelne Fahrten, auf den Schulverkehr ausgerichtet: Zingsheim – Weyer – Dreimühlen – Eiserfey – Kallmuth – Vussem – Mechernich Bf."
+    },
+    {
+     "titel": "Haltestellen",
+     "text": "Die Karte zeigt die Haltestellen aus OpenStreetMap. Für den Rufbus gibt es in Weyer zusätzlich sieben virtuelle Haltestellen, erkennbar an Aufklebern an Laternen; welche die nächste ist, erfährt man bei der Bestellung.",
+     "karte": "bus"
+    },
+    {
+     "titel": "MiKE – Mobil im Kreis Euskirchen",
+     "text": "Der Rufbus des Kreises, zum regulären VRS-Tarif.",
+     "link": "https://www.rvk.de/mike",
+     "linktext": "rvk.de/mike"
+    }
+   ]
+  }
  }
 }

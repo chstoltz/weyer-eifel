@@ -2,6 +2,7 @@ package de.weyer_eifel.app.data
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.util.Locale
 import org.json.JSONObject
 
 /** Ein Termin aus dem Veranstaltungskalender. Zeiten sind Ortszeit; `time` fehlt bei ganztägigen Terminen. */
@@ -44,6 +45,12 @@ object Events {
                 thumb = Site.absolute(o.text("vorschau"))?.takeIf { Site.isImage(it) },
             )
         }.sortedWith(compareBy({ it.day }, { it.time }))
+    }
+
+    /** Passt der Termin zur Suche? Jedes Wort muss in Titel, Ort oder Art vorkommen; eine leere Suche passt immer. */
+    fun matches(event: Event, query: String): Boolean {
+        val text = listOf(event.title, event.venue, event.category).joinToString(" ").lowercase(Locale.GERMANY)
+        return query.lowercase(Locale.GERMANY).split(' ').filter { it.isNotBlank() }.all { it in text }
     }
 
     /** Ortszeit, wie sie auf der Internetseite steht: `2027-01-08T19:00`; ganztägige Termine tragen nur den Tag. */

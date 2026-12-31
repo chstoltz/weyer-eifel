@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.test.core.app.ApplicationProvider
 import com.github.takahirom.roborazzi.captureRoboImage
+import de.weyer_eifel.app.data.Guide
 import de.weyer_eifel.app.data.Site
 import de.weyer_eifel.app.data.Store
 import de.weyer_eifel.app.ui.App
@@ -55,6 +56,10 @@ class ScreensTest {
             event(3, "Karnevalssitzung", 24, "T19:11", "Bürgerhaus", "Karneval"), event(4, "Dorfputz", 40, "", "Feuerwehrhaus", "Sonstiges"), event(5, "Frühlingskonzert", 75, "T18:00", "Kirche", "Konzert")).joinToString(",") + "]}")
         store.put(Site.WASTE, """{"stand":"${date(0)}T04:17:02+01:00","termine":[{"datum":"${date(0)}","art":"Bioabfall"},{"datum":"${date(1)}","art":"Restabfall"},
 {"datum":"${date(1)}","art":"Restabfall 4wö"},{"datum":"${date(8)}","art":"Leichtverpackungen"},{"datum":"${date(15)}","art":"Papier Pappe Karton"},{"datum":"${date(40)}","art":"Grünschnitt"}]}""")
+        store.put(Site.CLUBS, """{"stand":"${date(0)}T04:17:02+01:00","vereine":[
+{"titel":"Musikverein","link":"https://www.weyer-eifel.de/index.php/ort/vereine/musikverein","bild":"","termine":""},
+{"titel":"Karnevalsverein","link":"https://www.weyer-eifel.de/index.php/ort/vereine/karnevalsverein","bild":"","termine":"Karneval"},
+{"titel":"Sportverein","link":"https://www.weyer-eifel.de/index.php/ort/vereine/sportverein","bild":"","termine":""}]}""")
         store.put(Site.MENU, """{"stand":"${date(0)}T04:17:02+01:00","menue":[
 {"titel":"Ort","url":"https://www.weyer-eifel.de/index.php/ort","unter":[{"titel":"Vereine","url":"https://www.weyer-eifel.de/index.php/ort/vereine","unter":[]}]},
 {"titel":"Geschichte","url":"https://www.weyer-eifel.de/index.php/geschichte","unter":[]},{"titel":"Tourismus","url":"https://www.weyer-eifel.de/index.php/tourismus","unter":[]}]}""")
@@ -78,6 +83,13 @@ class ScreensTest {
     @Test fun karteTroedel() = shot("9-karte-troedel", "OpenStreetMap") { it.open(Screen.Karte(Layer.Market)) }
     @Test fun troedel() = shot("10-troedel", "Standkarte") { it.open(Screen.Market) }
     @Test fun ueber() = shot("11-ueber", "Datenschutz") { it.open(Screen.About) }
+    @Test fun sehenswertes() = shot("15-sehenswertes", "Kakushöhle") { it.open(Screen.Guide(Guide.SIGHTS)) }
+    @Test fun geschichte() = shot("16-geschichte", "Erste Erwähnung") { it.open(Screen.Guide(Guide.HISTORY)) }
+    @Test fun wanderwege() = shot("17-wanderwege", "Rundweg") { it.open(Screen.Hikes) }
+    @Test fun karteWanderweg() = shot("18-karte-wanderweg", "OpenStreetMap") { it.open(Screen.Karte(Layer.Hiking, store.map.routes.first().name)) }
+    @Test fun karteSehenswertes() = shot("19-karte-sehenswertes", "OpenStreetMap") { it.open(Screen.Karte(Layer.Sights, "Kakushöhle")) }
+    @Test fun vereine() = shot("20-vereine", "Karnevalsverein") { it.open(Screen.Clubs) }
+    @Test fun bus() = shot("21-bus", "Linie 830") { it.open(Screen.Guide(Guide.BUS)) }
     @Test fun abfallkalender() = shot("14-abfallkalender", "Leichtverpackungen") { it.open(Screen.Pickups) }
 
     @Config(qualifiers = "+night")

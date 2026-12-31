@@ -1,15 +1,20 @@
 package de.weyer_eifel.app
 
+import de.weyer_eifel.app.data.Clubs
 import de.weyer_eifel.app.data.Event
 import de.weyer_eifel.app.data.Events
 import de.weyer_eifel.app.data.Feed
+import de.weyer_eifel.app.data.Guide
 import de.weyer_eifel.app.data.MapData
 import de.weyer_eifel.app.data.Menu
 import de.weyer_eifel.app.data.Pages
 import de.weyer_eifel.app.data.Places
+import de.weyer_eifel.app.data.Route
 import de.weyer_eifel.app.data.Waste
+import de.weyer_eifel.app.ui.Layer
 import de.weyer_eifel.app.ui.Markers
 import de.weyer_eifel.app.work.Reminders
+import de.weyer_eifel.app.work.WasteReminder
 import java.io.File
 import java.time.Duration
 import java.time.LocalDate
@@ -63,6 +68,8 @@ class ContentTest {
         assertEquals("https://weyer-eifel.de/images/jem/events/small/plakat.jpg", e.thumb)
         assertNull(events[0].time)
         assertEquals("", events[0].venue)
+        assertTrue(Events.matches(e, "") && Events.matches(e, "musik DORFSAAL") && Events.matches(e, " konzert "))
+        assertFalse(Events.matches(e, "musik kirche"))
         assertNull(events[0].link)
         assertNull(events[0].thumb)
     }
@@ -143,9 +150,34 @@ class ContentTest {
         assertEquals(1, Waste.coming(list, today, setOf("Restabfall", "Bioabfall")).size)
         assertEquals(1, Waste.coming(list, today.plusDays(1), emptySet()).size)
         assertEquals(listOf("Heute", "Morgen", ""), listOf(0L, 1L, 2L).map { Waste.soon(today.plusDays(it), today) })
+        assertEquals(listOf("Leichtverpackungen"), Waste.tomorrow(list, today, emptySet()))
+        assertTrue(Waste.tomorrow(list, today, setOf("Leichtverpackungen")).isEmpty())
+        assertTrue(Waste.tomorrow(list, today.plusDays(1), emptySet()).isEmpty())
+        assertEquals(Duration.ofHours(6), WasteReminder.delay(LocalDateTime.of(2027, 1, 7, 12, 0)))
+        assertEquals(Duration.ofHours(24), WasteReminder.delay(LocalDateTime.of(2027, 1, 7, 18, 0)))
         assertTrue(Waste.parse("""{"stand":null,"termine":[]}""").isEmpty())
         assertTrue(runCatching { Waste.parse("""{"fehler":"Daten zurzeit nicht verfügbar"}""") }.isFailure)
         assertTrue(runCatching { Waste.parse("<html>Wartung") }.isFailure)
+    }
+
+    @Test fun vereine() {
+        val clubs = Clubs.parse("""{"stand":"2026-12-31T04:17:02+01:00","vereine":[
+{"titel":"Musikverein","link":"https://www.weyer-eifel.de/index.php/ort/vereine/musikverein","bild":"https://www.weyer-eifel.de/images/Vereine/musik.jpg","termine":""},
+{"titel":"Karnevalsverein","link":"http://www.weyer-eifel.de/index.php/ort/vereine/karnevalsverein","bild":"https://example.org/fremd.jpg","termine":"Karneval"},
+{"titel":"Fremd","link":"https://example.org/verein","bild":"","termine":""},{"titel":"","link":"https://www.weyer-eifel.de/x"}]}""")
+        assertEquals(listOf("Musikverein", "Karnevalsverein"), clubs.map { it.title })
+        assertEquals("https://www.weyer-eifel.de/images/Vereine/musik.jpg", clubs[0].picture)
+        assertEquals("https://www.weyer-eifel.de/index.php/ort/vereine/karnevalsverein", clubs[1].link)
+        assertNull(clubs[1].picture)
+        assertEquals("Karneval", clubs[1].category)
+        assertTrue(runCatching { Clubs.parse("<html>Wartung") }.isFailure)
+    }
+
+    @Test fun wanderwege() {
+        assertEquals("7,8 km · etwa 2 Std. · Rundweg", Route("A", 7.8, true, emptyList()).label)
+        assertEquals("9,2 km · etwa 2 Std. 15 Min.", Route("B", 9.2, false, emptyList()).label)
+        assertEquals("2,0 km · etwa 30 Min.", Route("C", 2.0, false, emptyList()).label)
+        assertEquals("119,6 km · Fernwanderweg in Etappen", Route("D", 119.6, false, emptyList()).label)
     }
 
     /** Die mitgelieferten Daten müssen lesbar und in sich stimmig sein. */
@@ -162,6 +194,21 @@ class ContentTest {
         assertEquals(13, markers.size)
         assertTrue(markers.map { it.label }.containsAll(listOf("1", "4", "5+6", "8+9", "10", "14+15", "16")))
         for (m in markers) assertTrue(m.label, m.spot.x in map.box[0]..map.box[2] && m.spot.y in map.box[1]..map.box[3])
+        // Führer: jeder Verweis auf eine Kartenebene oder einen anderen Führer muss ein Ziel haben
+        assertEquals(setOf(Guide.SIGHTS, Guide.HISTORY, Guide.ARRIVAL, Guide.BUS), places.guides.keys)
+        for (guide in places.guides.values) for (entry in guide.entries) {
+            assertTrue(entry.title, entry.map.isEmpty() || Layer.of(entry.map) != null)
+            assertTrue(entry.title, entry.guide.isEmpty() || entry.guide in places.guides)
+            assertTrue(entry.title, entry.link?.startsWith("https://") != false)
+            assertTrue(entry.title, entry.phone.isEmpty() || Regex("""\+49\d{6,14}""").matches(entry.phone))
+        }
+        val sights = places.guides.getValue(Guide.SIGHTS).entries
+        assertTrue(sights.size >= 4)
+        for (e in sights) { val s = map.projection.spot(e.lat!!, e.lon!!); assertTrue(e.title, s.x in map.box[0]..map.box[2] && s.y in map.box[1]..map.box[3]) }
+        assertTrue(Places.parse("""{"stationen":[],"troedel":{"titel":"","datum":"","zeit":"","staende":[]}}""").guides.isEmpty())
+        assertTrue(map.routes.size >= 3)
+        for (r in map.routes) assertTrue(r.name, r.km > 1 && r.parts.isNotEmpty() && r.parts.all { it.size >= 4 && it.size % 2 == 0 })
+        assertTrue(map.pois.any { it.type == "bus" })
         for ((lat, lon) in places.market.stands) { val s = map.projection.spot(lat, lon); assertTrue(s.x in map.box[0]..map.box[2] && s.y in map.box[1]..map.box[3]) }
     }
 }

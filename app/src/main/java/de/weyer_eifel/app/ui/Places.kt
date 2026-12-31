@@ -18,10 +18,12 @@ import androidx.compose.material.icons.filled.Chair
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.DirectionsBus
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material.icons.filled.Hiking
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.MeetingRoom
@@ -32,6 +34,7 @@ import androidx.compose.material.icons.filled.Recycling
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.Store
 import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -45,10 +48,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import de.weyer_eifel.app.BuildConfig
+import de.weyer_eifel.app.data.Guide
 import de.weyer_eifel.app.data.Menu
 import de.weyer_eifel.app.data.MenuItem
 import de.weyer_eifel.app.data.Site
@@ -74,12 +79,22 @@ fun Discover(store: Data, nav: Nav) {
         Tile(Icons.Filled.HistoryEdu, "Geschichtspfad", "Rundweg zu den Tafeln der Ortsgeschichte, mit Karte") { nav.open(Screen.Trail) }
         Tile(Icons.Filled.Chair, "Bänke und Rastplätze", "Karte der Plätze zum Ausruhen rund um den Ort") { nav.open(Screen.Karte(Layer.Rest)) }
         Tile(Icons.Filled.Storefront, "Dorftrödel", "Standkarte und Hinweise für Gäste und Aussteller:innen") { nav.open(Screen.Market) }
-        Tile(Icons.Filled.Hiking, "Wanderwege", "Touren rund um Weyer") { nav.link("$P/tourismus/wanderwege") }
+        Tile(Icons.Filled.Hiking, "Wanderwege", "${store.map.routes.size} markierte Wege mit Länge und Karte") { nav.open(Screen.Hikes) }
+        GuideTile(store, nav, Guide.SIGHTS, Icons.Filled.Landscape, "Kakushöhle, Brehberg, Kirche und mehr")
+        GuideTile(store, nav, Guide.HISTORY, Icons.Filled.Timeline, "Zeittafel und Wappen")
+        GuideTile(store, nav, Guide.ARRIVAL, Icons.Filled.DirectionsCar, "Auto, Bus, Parkplätze, Übernachten")
         Section("Mehr über Weyer")
         for (item in items.filter { !it.url.endsWith("/termine") && !it.url.endsWith("/kontakt") }) {
             Tile(Icons.AutoMirrored.Filled.MenuBook, item.title) { if (item.children.isEmpty()) nav.link(item.url) else nav.open(Screen.Section(item.title, listOf(item.copy(title = "Übersicht", children = emptyList())) + item.children)) }
         }
     }
+}
+
+/** Kachel zu einem Führer; fehlt er (alter Stand der Orte), fehlt auch die Kachel. */
+@Composable
+private fun GuideTile(store: Data, nav: Nav, key: String, icon: ImageVector, text: String) {
+    val guide = store.places.guides[key] ?: return
+    Tile(icon, guide.title, text) { nav.open(Screen.Guide(key)) }
 }
 
 /** Unterseiten eines Bereichs der Internetseite. */
@@ -92,17 +107,18 @@ fun SectionList(section: Screen.Section, nav: Nav) = Page {
 
 /** Service: das Praktische für den Alltag im Ort. */
 @Composable
-fun Service(nav: Nav) {
+fun Service(store: Data, nav: Nav) {
     Page {
         Section("Alltag")
         Tile(Icons.Filled.DeleteSweep, "Abfallkalender", "Die nächsten Abfuhrtermine in Weyer") { nav.open(Screen.Pickups) }
         Tile(Icons.Filled.Recycling, "Abfallentsorgung", "Hinweise der Internetseite") { nav.link("$P/aktuelles/abfallentsorgung") }
-        Tile(Icons.Filled.DirectionsBus, "Busfahrplan", "Linien und TaxiBusPlus") { nav.link("$P/aktuelles/busfahrplan") }
+        if (Guide.BUS in store.places.guides) Tile(Icons.Filled.DirectionsBus, "Bus", "Linien, Rufbus bestellen, Haltestellen") { nav.open(Screen.Guide(Guide.BUS)) }
+        else Tile(Icons.Filled.DirectionsBus, "Busfahrplan", "Linien und TaxiBusPlus") { nav.link("$P/aktuelles/busfahrplan") }
         Tile(Icons.Filled.Cloud, "Wetterstationen", "Messwerte aus Weyer") { nav.link("$P/aktuelles/wetterstationen-in-weyer") }
         Tile(Icons.Filled.SportsSoccer, "Fußball", "Ergebnisse und Tabelle") { nav.link("$P/aktuelles/fussball-ergebnisse") }
         Section("Im Ort")
         Tile(Icons.Filled.MeetingRoom, "Bürgerhaus", "Ausstattung und Vermietung") { nav.link("$P/ort/das-buergerhaus") }
-        Tile(Icons.Filled.Groups, "Vereine", "Vereine aus Weyer") { nav.link("$P/ort/vereine") }
+        Tile(Icons.Filled.Groups, "Vereine", "Vereine aus Weyer und ihre Termine") { nav.open(Screen.Clubs) }
         Tile(Icons.Filled.Store, "Firmen", "Betriebe aus Weyer") { nav.link("$P/ort/firmen-aus-weyer") }
         Tile(Icons.Filled.Mail, "Kontakt", "Ansprechpersonen im Ort") { nav.link("$P/kontakt") }
         Section("Weyer im Netz")
@@ -180,8 +196,8 @@ fun About(store: Data, nav: Nav) {
             "solche Verweise öffnet erst nach Rückfrage der Browser.\n\n" +
             "Kamera: nur zum Lesen von QR-Codes, Bilder verlassen das Gerät nicht.\n" +
             "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
-            "Mitteilungen: für Termine, an die erinnert werden soll (die Erinnerung entsteht auf dem Gerät), und – nur nach Anmeldung oben – für Neuigkeiten über die gewählte Push-App.\n" +
-            "Termine, Abfallkalender, Menü und die Orte der Karte kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei weyer-eifel.de und Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
+            "Mitteilungen: für Termine und Abfuhrtage, an die erinnert werden soll (die Erinnerung entsteht auf dem Gerät), und – nur nach Anmeldung oben – für Neuigkeiten über die gewählte Push-App.\n" +
+            "Termine, Abfallkalender, Menü, Vereine und die Orte der Karte kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei weyer-eifel.de und Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
             "Aktualisierung: Die App fragt einmal am Tag bei api.eifel.cloud nach einer neuen Fassung; geladen wird sie von GitHub (github.com), dabei erfährt GitHub die Internetadresse des Geräts.")
         Section("Karte")
         Text("Kartendaten © OpenStreetMap-Mitwirkende, Open Database License (ODbL), Stand ${runCatching { LocalDate.parse(store.map.date).format(DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMANY)) }.getOrDefault(store.map.date)}. " + store.places.note)

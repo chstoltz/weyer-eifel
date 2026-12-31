@@ -12,8 +12,9 @@ object Site {
     const val EVENTS = API + "termine"
     const val MENU = API + "menue"
     const val PLACES = API + "orte"
+    const val CLUBS = API + "vereine"
     const val WASTE = API + "abfall"
-    private val api = setOf(EVENTS, MENU, PLACES, WASTE)
+    private val api = setOf(EVENTS, MENU, PLACES, CLUBS, WASTE)
 
     private val images = setOf("jpg", "jpeg", "png", "gif", "webp")
     private val documents = setOf("pdf", "doc", "docx", "xls", "xlsx", "odt", "ods", "zip", "gpx", "ics")

@@ -7,9 +7,11 @@ import android.provider.CalendarContract
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,6 +31,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsNone
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,6 +45,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -51,9 +58,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import de.weyer_eifel.app.data.Event
@@ -77,7 +86,10 @@ fun Dates(store: Store, nav: Nav) {
     val context = LocalContext.current
     var reload by remember { mutableIntStateOf(0) }
     val loaded by rememberLoaded(store, Site.EVENTS, reload) { Events.parse(it) }
-    var category by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var grid by rememberSaveable { mutableStateOf(false) }
+    var month by remember { mutableStateOf(YearMonth.now(ZoneId.of("Europe/Berlin"))) }
+    var day by remember { mutableStateOf<LocalDate?>(null) }
     var open by remember { mutableStateOf<Event?>(null) }
     var reminded by remember { mutableStateOf(store.strings(Store.REMIND)) }
     var pending by remember { mutableStateOf<Event?>(null) }
@@ -107,17 +119,33 @@ fun Dates(store: Store, nav: Nav) {
             val today = LocalDate.now(ZoneId.of("Europe/Berlin"))
             val coming = state.value.filter { !it.day.isBefore(today) }
             val categories = coming.map { it.category }.filter { it.isNotEmpty() }.distinct().sorted()
-            val shown = coming.filter { category.isEmpty() || it.category == category }
+            val category = nav.category.takeIf { it in categories }.orEmpty()
+            val matching = coming.filter { (category.isEmpty() || it.category == category) && Events.matches(it, query) }
+            val shown = if (!grid) matching else matching.filter { if (day != null) it.day == day else YearMonth.from(it.day) == month }
             PullToRefreshBox(isRefreshing = state.refreshing && reload > 0, onRefresh = { reload++ }, modifier = Modifier.fillMaxSize()) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                     if (state.offline) item { OfflineNote(state.time) }
-                    if (categories.size > 1) item {
-                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(category.isEmpty(), { category = "" }, { Text("Alle") })
-                            for (c in categories) FilterChip(category == c, { category = if (category == c) "" else c }, { Text(c) })
+                    item {
+                        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(query, { query = it }, Modifier.weight(1f), singleLine = true, placeholder = { Text("Termine durchsuchen") },
+                                leadingIcon = { Icon(Icons.Filled.Search, null) }, shape = RoundedCornerShape(16.dp))
+                            IconButton(onClick = { grid = !grid; day = null }) {
+                                Icon(if (grid) Icons.AutoMirrored.Filled.ViewList else Icons.Filled.CalendarMonth, if (grid) "Als Liste zeigen" else "Als Monat zeigen")
+                            }
                         }
                     }
-                    if (shown.isEmpty()) item { Text("Zurzeit sind keine Termine eingetragen.", Modifier.padding(24.dp)) }
+                    if (categories.size > 1) item {
+                        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(category.isEmpty(), { nav.category = "" }, { Text("Alle") })
+                            for (c in categories) FilterChip(category == c, { nav.category = if (category == c) "" else c }, { Text(c) })
+                        }
+                    }
+                    if (grid) item {
+                        MonthGrid(month, matching.map { it.day }.toSet(), day, today, { month = it; day = null }) { day = if (day == it) null else it }
+                    }
+                    if (shown.isEmpty()) item {
+                        Text(if (coming.isEmpty()) "Zurzeit sind keine Termine eingetragen." else if (grid) "Keine Termine in dieser Auswahl." else "Keine passenden Termine.", Modifier.padding(24.dp))
+                    }
                     for ((month, list) in shown.groupBy { YearMonth.from(it.day) }) {
                         item(key = month.toString()) {
                             Text(month.format(monthName), Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleSmall,
@@ -150,6 +178,38 @@ fun Dates(store: Store, nav: Nav) {
                 val picture = event.image ?: event.thumb
                 if (picture != null) AsyncImage(picture, "Plakat", Modifier.fillMaxWidth().heightIn(max = 520.dp).clip(RoundedCornerShape(12.dp)).clickable { open = null; nav.open(Screen.Picture(picture)) },
                     contentScale = ContentScale.Fit)
+            }
+        }
+    }
+}
+
+/** Ein Monat als Raster; Tage mit Terminen sind hinterlegt, Antippen wählt den Tag. */
+@Composable
+private fun MonthGrid(month: YearMonth, marked: Set<LocalDate>, selected: LocalDate?, today: LocalDate, onMonth: (YearMonth) -> Unit, onDay: (LocalDate) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { onMonth(month.minusMonths(1)) }, enabled = month > YearMonth.from(today)) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Monat zurück") }
+            Text(month.format(monthName), Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            IconButton(onClick = { onMonth(month.plusMonths(1)) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Monat vor") }
+        }
+        Row(Modifier.fillMaxWidth()) {
+            for (name in listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")) Text(name, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        val lead = month.atDay(1).dayOfWeek.value - 1
+        for (week in 0 until (lead + month.lengthOfMonth() + 6) / 7) Row(Modifier.fillMaxWidth()) {
+            for (column in 0..6) {
+                val number = week * 7 + column - lead + 1
+                if (number < 1 || number > month.lengthOfMonth()) Spacer(Modifier.weight(1f))
+                else {
+                    val date = month.atDay(number)
+                    val on = date in marked
+                    val color = when { date == selected -> MaterialTheme.colorScheme.primary; on -> MaterialTheme.colorScheme.primaryContainer; else -> Color.Transparent }
+                    Box(Modifier.weight(1f).padding(2.dp).clip(RoundedCornerShape(10.dp)).background(color).clickable(enabled = on) { onDay(date) }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(number.toString(), fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
+                            color = when { date == selected -> MaterialTheme.colorScheme.onPrimary; on -> MaterialTheme.colorScheme.onPrimaryContainer; date.isBefore(today) -> MaterialTheme.colorScheme.outline; else -> MaterialTheme.colorScheme.onSurface })
+                    }
+                }
             }
         }
     }

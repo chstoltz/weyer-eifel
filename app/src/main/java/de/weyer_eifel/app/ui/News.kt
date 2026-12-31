@@ -52,7 +52,8 @@ fun News(store: Store, nav: Nav) {
     var reload by remember { mutableIntStateOf(0) }
     val posts by rememberLoaded(store, Site.FEED, reload) { Feed.parse(it) }
     val events by rememberLoaded(store, Site.EVENTS, reload) { Events.parse(it) }
-    val next = (events as? Load.Ready)?.value?.firstOrNull { !it.day.isBefore(LocalDate.now()) }
+    val today = LocalDate.now()
+    val next = (events as? Load.Ready)?.value.orEmpty().filter { !it.day.isBefore(today) }.take(3)
 
     when (val state = posts) {
         Load.Busy -> Busy()
@@ -61,7 +62,7 @@ fun News(store: Store, nav: Nav) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
                 if (state.offline) item { OfflineNote(state.time) }
                 item { UpdateCard(always = false, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) }
-                if (next != null) item { NextEvent(next) { nav.tab = Tab.Dates } }
+                if (next.isNotEmpty()) item { NextEvents(next, next.first().day == today) { nav.category = ""; nav.tab = Tab.Dates } }
                 if (state.value.isEmpty()) item { Text("Zurzeit gibt es keine Meldungen.", Modifier.padding(24.dp)) }
                 items(state.value, key = { it.link }) { post -> PostCard(post) { nav.link(post.link) } }
             }
@@ -69,17 +70,20 @@ fun News(store: Store, nav: Nav) {
     }
 }
 
+/** Die nächsten Termine über den Meldungen: „Heute in Weyer“, wenn heute etwas ist. */
 @Composable
-private fun NextEvent(event: Event, onClick: () -> Unit) {
+private fun NextEvents(events: List<Event>, today: Boolean, onClick: () -> Unit) {
     Card(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick), shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer)) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.Top) {
             Icon(Icons.Filled.Event, null, Modifier.size(28.dp))
             Spacer(Modifier.width(12.dp))
-            Column {
-                Text("Nächster Termin", style = MaterialTheme.typography.labelMedium)
-                Text(event.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(Reminders.text(event), style = MaterialTheme.typography.bodyMedium)
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(if (today) "Heute in Weyer" else "Demnächst in Weyer", style = MaterialTheme.typography.labelLarge)
+                for (event in events) Column {
+                    Text(event.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(Reminders.text(event), style = MaterialTheme.typography.bodyMedium)
+                }
             }
         }
     }

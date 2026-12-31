@@ -26,6 +26,10 @@ object Waste {
     fun coming(list: List<Pickup>, today: LocalDate, hidden: Set<String>): List<Pickup> =
         list.filter { !it.day.isBefore(today) }.mapNotNull { p -> p.kinds.filter { it !in hidden }.takeIf { it.isNotEmpty() }?.let { p.copy(kinds = it) } }
 
+    /** Was am Tag nach `today` abgeholt wird, ohne die ausgeblendeten Abfallarten. */
+    fun tomorrow(list: List<Pickup>, today: LocalDate, hidden: Set<String>): List<String> =
+        coming(list, today, hidden).firstOrNull { it.day == today.plusDays(1) }?.kinds.orEmpty()
+
     /** „Heute“ oder „Morgen“, sonst leer. */
     fun soon(day: LocalDate, today: LocalDate): String = when (day) {
         today -> "Heute"

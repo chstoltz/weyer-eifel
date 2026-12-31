@@ -26,6 +26,7 @@ ABFRAGE = """[out:json][timeout:90][bbox:%f,%f,%f,%f];
   way[leisure~"^(playground|pitch)$"];
   relation[landuse=forest];
   relation[natural~"^(wood|water)$"];
+  relation[route~"^(hiking|foot)$"];
   node[amenity~"^(bench|shelter|parking|toilets)$"];
   node[tourism~"^(picnic_site|viewpoint)$"];
   node[leisure~"^(picnic_table|playground)$"];
@@ -112,7 +113,7 @@ def main():
         anfrage = urllib.request.Request("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": ABFRAGE}).encode(),
                                          {"User-Agent": "weyer-app-karte"})
         roh = json.load(urllib.request.urlopen(anfrage, timeout=120))
-    wald, wasser, bach, haus, wege, punkte = [], [], [], [], [], []
+    wald, wasser, bach, haus, wege, punkte, routen = [], [], [], [], [], [], []
     for e in roh["elements"]:
         t = e.get("tags", {})
         if e["type"] == "node":
@@ -125,6 +126,18 @@ def main():
                 if a == "bank" and t.get("covered") == "yes":
                     p["t"] = "huette"
                 punkte.append(p)
+            continue
+        if e["type"] == "relation" and t.get("route"):
+            # Wanderroute: gezeichnet wird, was im Ausschnitt liegt; die Länge gilt für den ganzen Weg
+            stuecke = [m["geometry"] for m in e["members"] if m["type"] == "way" and m.get("geometry")]
+            meter = sum(math.hypot((a["lon"] - b["lon"]) * KX, (a["lat"] - b["lat"]) * KY) for g in stuecke for a, b in zip(g, g[1:]))
+            try:
+                km = float(t.get("distance", "").replace(",", ".").split()[0])
+            except (ValueError, IndexError):
+                km = meter / 1000
+            teile = [f for f in (linie(g) for g in stuecke) if len(f) >= 4 and innen(f)]
+            if t.get("name") and teile:
+                routen.append({"n": t["name"], "km": round(km, 1), "rund": t.get("roundtrip") == "yes", "p": teile})
             continue
         if e["type"] == "relation":
             aussen = ringe([m for m in e["members"] if m["type"] == "way" and m.get("role") != "inner"])
@@ -161,12 +174,13 @@ def main():
     x1, y1 = xy(BOX[3], BOX[2])
     punkte = [p for p in punkte if x0 <= p["x"] <= x1 and y0 <= p["y"] <= y1]
     wege.sort(key=lambda w: -w["k"])
+    routen.sort(key=lambda r: r["km"])
     karte = {"lat0": LAT0, "lon0": LON0, "kx": KX, "ky": KY, "box": [x0, y0, x1, y1], "stand": roh.get("osm3s", {}).get("timestamp_osm_base", "")[:10],
-             "wald": wald, "wasser": wasser, "bach": bach, "haus": haus, "wege": wege, "punkte": punkte}
+             "wald": wald, "wasser": wasser, "bach": bach, "haus": haus, "wege": wege, "punkte": punkte, "routen": routen}
     ziel = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "assets", "karte.json")
     with open(ziel, "w", encoding="utf-8") as f:
         json.dump(karte, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"{os.path.getsize(ziel) // 1024} KB: {len(wald)} Wald, {len(wasser)} Wasser, {len(bach)} Bach, {len(haus)} Häuser, {len(wege)} Wege, {len(punkte)} Punkte")
+    print(f"{os.path.getsize(ziel) // 1024} KB: {len(wald)} Wald, {len(wasser)} Wasser, {len(bach)} Bach, {len(haus)} Häuser, {len(wege)} Wege, {len(punkte)} Punkte, {len(routen)} Routen")
 
 
 if __name__ == "__main__":
