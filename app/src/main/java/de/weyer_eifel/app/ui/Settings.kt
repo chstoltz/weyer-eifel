@@ -59,7 +59,7 @@ fun UpdateCard(always: Boolean, modifier: Modifier = Modifier) {
                 if (found.notes.isNotEmpty()) Text(found.notes.take(400), style = MaterialTheme.typography.bodyMedium)
             } else {
                 Text("Aktualisierung", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(note.ifEmpty { "Installiert ist die Fassung ${BuildConfig.VERSION_NAME}. Die App sieht einmal am Tag bei GitHub nach einer neuen." }, style = MaterialTheme.typography.bodyMedium)
+                Text(note.ifEmpty { "Installiert ist die Fassung ${BuildConfig.VERSION_NAME}. Die App sieht einmal am Tag nach einer neuen." }, style = MaterialTheme.typography.bodyMedium)
             }
             status?.let { s ->
                 Text(s.text, style = MaterialTheme.typography.bodyMedium, color = if (s.error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
@@ -70,7 +70,7 @@ fun UpdateCard(always: Boolean, modifier: Modifier = Modifier) {
             else if (always) FilledTonalButton(enabled = !busy, onClick = {
                 scope.launch {
                     note = "Sehe nach …"
-                    note = try { if (Updater.check(context, force = true) == null) "Die App ist aktuell (Fassung ${BuildConfig.VERSION_NAME})." else "" } catch (e: Exception) { e.message ?: "GitHub ist gerade nicht erreichbar." }
+                    note = try { if (Updater.check(context, force = true) == null) "Die App ist aktuell (Fassung ${BuildConfig.VERSION_NAME})." else "" } catch (e: Exception) { e.message ?: "Die Abfrage ist gerade nicht möglich." }
                 }
             }) { Text("Jetzt nachsehen") }
         }

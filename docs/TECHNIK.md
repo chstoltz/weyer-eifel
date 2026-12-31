@@ -57,9 +57,9 @@ Dorftrödels; beide Lagen sind aus den veröffentlichten Karten der Internetseit
 
 ## Aktualisierung
 
-`work/Updater.kt` fragt höchstens einmal am Tag `releases/latest` des GitHub-Repositorys ab, vergleicht den Versionscode, lädt die APK,
+`work/Updater.kt` fragt höchstens einmal am Tag `https://api.eifel.cloud/api.php?was=app` ab (dieselben Felder wie `releases/latest` des GitHub-Repositorys, vom Dienst einmal am Tag dort abgeholt; GitHub selbst erlaubt ohne Anmeldung nur 60 Abfragen je Stunde und Anschluss), vergleicht den Versionscode, lädt die APK,
 prüft Prüfsumme, Paketname und Signatur und übergibt sie dem Paketinstaller von Android. Geladen wird nur aus dem eigenen Repository.
-Bei GitHub darf die Veröffentlichung deshalb keine Vorabversion sein (`tools/github.sh`).
+Bei GitHub darf die Veröffentlichung deshalb keine Vorabversion sein (`tools/github.sh`). Nach einer Veröffentlichung findet die App die neue Fassung nach dem nächsten Lauf von `cron.php`, sofort mit `php cron.php app` auf dem Server.
 
 ## Mitteilungen (vorbereitet)
 

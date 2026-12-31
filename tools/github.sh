@@ -14,3 +14,4 @@ git push -q origin main "v$version"
 gh release view "v$version" -R "$repo" >/dev/null 2>&1 || gh release create "v$version" -R "$repo" --verify-tag --title "Weyer $version" --notes "$(git show "v$version:NEUERUNGEN.md")" --latest
 gh release upload "v$version" "$apk" -R "$repo" --clobber
 echo "Bei GitHub: https://github.com/$repo/releases/tag/v$version"
+echo "Die App findet die Fassung nach dem nächsten Lauf von cron.php auf api.eifel.cloud; sofort: php cron.php app"

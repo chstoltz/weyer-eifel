@@ -36,16 +36,18 @@ object Version {
     }
 }
 
-/** Eine veröffentlichte Fassung bei GitHub. */
+/** Eine veröffentlichte Fassung; die APK liegt bei GitHub. */
 data class Release(val name: String, val code: Int, val url: String, val size: Long, val sha256: String, val notes: String)
 
 /**
- * Aktualisierung der App ohne Play Store: fragt höchstens einmal am Tag bei GitHub nach der neuesten Veröffentlichung,
- * lädt die APK auf Wunsch, prüft Prüfsumme, Paket und Signatur und übergibt sie Android zur Installation.
+ * Aktualisierung der App ohne Play Store: fragt höchstens einmal am Tag die eigene Schnittstelle nach der neuesten Veröffentlichung
+ * (GitHub selbst erlaubt ohne Anmeldung nur 60 Abfragen je Stunde und Anschluss), lädt die APK auf Wunsch von GitHub,
+ * prüft Prüfsumme, Paket und Signatur und übergibt sie Android zur Installation.
  */
 object Updater {
     const val REPO = "chstoltz/weyer-eifel"
-    private const val LATEST = "https://api.github.com/repos/$REPO/releases/latest"
+    /** Liefert einmal am Tag abgeholt, was GitHub unter „releases/latest“ nennt (docs/TECHNIK.md). */
+    private const val LATEST = "https://api.eifel.cloud/api.php?was=app"
     private const val DOWNLOADS = "https://github.com/$REPO/releases/download/"
     private const val CHECKED = "update-geprueft"
     private const val FOUND = "update-gefunden"
@@ -62,7 +64,7 @@ object Updater {
     private val client by lazy { OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build() }
     private fun prefs(c: Context) = c.getSharedPreferences("weyer", Context.MODE_PRIVATE)
 
-    /** Antwort von GitHub lesen; null, wenn keine passende APK dabei ist. Geladen wird nur aus dem eigenen Repository. */
+    /** Antwort lesen (Felder wie bei GitHub); null, wenn keine passende APK dabei ist. Geladen wird nur aus dem eigenen Repository. */
     fun parse(json: String): Release? = runCatching {
         val o = JSONObject(json)
         val name = o.getString("tag_name").removePrefix("v")
@@ -80,11 +82,10 @@ object Updater {
     suspend fun check(c: Context, force: Boolean = false): Release? = withContext(Dispatchers.IO) {
         val p = prefs(c)
         if (force || System.currentTimeMillis() - p.getLong(CHECKED, 0) > TimeUnit.HOURS.toMillis(20)) {
-            val request = Request.Builder().url(LATEST).header("User-Agent", "WeyerApp/${BuildConfig.VERSION_NAME}").header("Accept", "application/vnd.github+json").build()
+            val request = Request.Builder().url(LATEST).header("User-Agent", "WeyerApp/${BuildConfig.VERSION_NAME}").build()
             client.newCall(request).execute().use { response ->
-                // 404: noch keine Veröffentlichung
-                if (!response.isSuccessful && response.code != 404) throw IOException("GitHub antwortet mit Fehler ${response.code}.")
-                p.edit().putLong(CHECKED, System.currentTimeMillis()).putString(FOUND, if (response.isSuccessful) response.body.string() else "").apply()
+                if (!response.isSuccessful) throw IOException("Die Abfrage nach einer neuen Fassung antwortet mit Fehler ${response.code}.")
+                p.edit().putLong(CHECKED, System.currentTimeMillis()).putString(FOUND, response.body.string()).apply()
             }
         }
         val found = parse(p.getString(FOUND, "").orEmpty()).takeIf { isNewer(it) }
