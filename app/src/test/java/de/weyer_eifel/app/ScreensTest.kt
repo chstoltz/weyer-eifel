@@ -54,6 +54,8 @@ class ScreensTest {
 <meta itemprop="url" content="https://weyer-eifel.de/index.php/termine/event/$id:x" /></li>"""
         store.put(Site.EVENTS, "<html><body><ul>" + event(1, "Kneipenabend", 3, "T19:00+00:00", "Bürgerhaus", "Geselliges") + event(2, "Winterwanderung", 9, "T10:30+00:00", "Treffpunkt Kirche", "Sonstiges") +
             event(3, "Karnevalssitzung", 24, "T19:11+00:00", "Bürgerhaus", "Karneval") + event(4, "Dorfputz", 40, "", "Feuerwehrhaus", "Sonstiges") + event(5, "Frühlingskonzert", 75, "T18:00+00:00", "Kirche", "Konzert") + "</ul></body></html>")
+        store.put(Site.WASTE, """{"stand":"${date(0)}T04:17:02+01:00","termine":[{"datum":"${date(0)}","art":"Bioabfall"},{"datum":"${date(1)}","art":"Restabfall"},
+{"datum":"${date(1)}","art":"Restabfall 4wö"},{"datum":"${date(8)}","art":"Leichtverpackungen"},{"datum":"${date(15)}","art":"Papier Pappe Karton"},{"datum":"${date(40)}","art":"Grünschnitt"}]}""")
         store.put(Site.BASE + "/index.php", """<html><body><div id="sp-menu"><ul class="sp-megamenu-parent">
 <li><a href="/index.php/ort">Ort</a><div><ul class="sp-dropdown-items"><li><a href="/index.php/ort/vereine">Vereine</a></li></ul></div></li>
 <li><a href="/index.php/geschichte">Geschichte</a></li><li><a href="/index.php/tourismus">Tourismus</a></li></ul></div></body></html>""")
@@ -77,6 +79,7 @@ class ScreensTest {
     @Test fun karteTroedel() = shot("9-karte-troedel", "OpenStreetMap") { it.open(Screen.Karte(Layer.Market)) }
     @Test fun troedel() = shot("10-troedel", "Standkarte") { it.open(Screen.Market) }
     @Test fun ueber() = shot("11-ueber", "Datenschutz") { it.open(Screen.About) }
+    @Test fun abfallkalender() = shot("14-abfallkalender", "Leichtverpackungen") { it.open(Screen.Pickups) }
 
     @Config(qualifiers = "+night")
     @Test fun dunkel() = shot("12-termine-dunkel", "Karnevalssitzung") { it.tab = Tab.Dates }

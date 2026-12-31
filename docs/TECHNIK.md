@@ -12,10 +12,16 @@ Die App hat keinen eigenen Server. Sie liest die öffentliche Internetseite:
 | Termine | Liste des Joomla Event Managers unter `index.php/termine` (schema.org-Angaben) | `data/Events.kt` |
 | Seiten | Inhalt aus `#sp-component` bzw. `articleBody`, bereinigt | `data/Page.kt` |
 | Bereiche | Hauptmenü `#sp-menu` der Startseite | `data/Menu.kt` |
+| Abfallkalender | `https://api.eifel.cloud/api.php?was=abfall` (siehe unten) | `data/Waste.kt` |
 
-`data/Store.kt` ruft nur Adressen von weyer-eifel.de ab und legt jede Antwort auf dem Gerät ab: Die App zeigt sofort den letzten Stand
+`data/Store.kt` ruft nur Adressen von weyer-eifel.de und den Abfallkalender ab und legt jede Antwort auf dem Gerät ab: Die App zeigt sofort den letzten Stand
 und holt danach den neuen. Ändert die Internetseite ihren Aufbau, sind die vier Dateien oben anzupassen; die Tests in
 `app/src/test` bilden den Aufbau mit erfundenen Beispielen nach.
+
+**Abfallkalender:** Die einzige Quelle außerhalb von weyer-eifel.de. Abfall+ (Abfallkalender des Kreises) hat keine dokumentierte
+Schnittstelle, und nicht jedes Gerät soll dort einzeln anfragen. Deshalb holt ein kleiner eigener Dienst (`cron.php`, einmal am Tag) die
+Termine für Weyer und reicht sie als JSON weiter (`api.php`): `{"stand": …, "termine": [{"datum": "2027-01-07", "art": "Restabfall"}]}`.
+Die beiden Dateien liegen nicht in diesem Repository. Welche Abfallarten jemand ausblendet, bleibt auf dem Gerät.
 
 Mit Zugang zur Joomla-Verwaltung lassen sich Push-Mitteilungen und eine feste Termin-Schnittstelle ergänzen.
 
@@ -55,9 +61,10 @@ sich der Empfang mit ntfy und der „Testadresse“ unter „Über die App“ au
 
 ## Bauen und veröffentlichen
 
-Gebaut wird im Forgejo-Runner (`.forgejo/workflows/ablauf.yml`, `.forgejo/ablauf.sh`): Jeder Push läuft durch Tests, Lint und den
-Release-Bau. Eine Marke `v<RELEASE>` signiert die APK mit dem Schlüssel aus den Secrets und legt sie in Forgejo als Veröffentlichung ab
-(`tools/release.sh`). Danach bringt `tools/github.sh` Stand und APK nach GitHub. Die Fassung steht in `RELEASE` (`JJJJ.MM.X.Y`, X Funktionen, Y Fehlerbehebungen); daraus entsteht der Versionscode.
+Geprüft und gebaut wird bei GitHub (das Repository ist öffentlich, die Rechner kosten dafür nichts): Jeder Push auf `main` läuft durch
+Tests, Lint und den Release-Bau (`.github/workflows/android.yml`) und baut die iOS-App (`ios.yml`). Signiert wird im Forgejo-Runner
+(`.forgejo/workflows/ablauf.yml`, `.forgejo/ablauf.sh`), weil die Schlüssel nur dort liegen: Eine Marke `v<RELEASE>` signiert die APK mit
+dem Schlüssel aus den Secrets und legt sie in Forgejo als Veröffentlichung ab (`tools/release.sh`). Danach bringt `tools/github.sh` Stand und APK nach GitHub. Die Fassung steht in `RELEASE` (`JJJJ.MM.X.Y`, X Funktionen, Y Fehlerbehebungen); daraus entsteht der Versionscode.
 
 ## iPhone und iPad (`ios/`)
 
@@ -71,6 +78,6 @@ Gleicher Umfang wie die Android-App, in Swift und SwiftUI. Es fehlen bewusst: Mi
   die App liest den Kalender nicht.
 - `ios/project.yml`: daraus erzeugt XcodeGen das Xcode-Projekt (liegt nicht im Git). Kennung `de.weyer-eifel.app`.
 
-Geprüft wird ohne Mac: Der Forgejo-Runner lässt bei jedem Push die Tests von WeyerKit laufen und prüft die Syntax der Oberfläche
-(`.forgejo/ablauf.sh ios`). Ob die Oberfläche übersetzt, zeigt erst Xcode: `gh workflow run ios.yml` baut bei GitHub (nur von Hand) und legt den unsignierten Bau an die Vorabversion `ios-unsigniert`. Der Ablauf „Apple“ im Forgejo-Runner (`tools/apple.py testflight`) holt ihn, signiert mit den Secrets `APPLE_*` und lädt zu TestFlight hoch.
+Geprüft wird ohne eigenen Mac: GitHub lässt bei jedem Push auf `main` die Tests von WeyerKit laufen, übersetzt die App mit Xcode und
+legt den unsignierten Bau an die Vorabversion `ios-unsigniert` (`.github/workflows/ios.yml`). Der Ablauf „Apple“ im Forgejo-Runner (`tools/apple.py testflight`) holt ihn, signiert mit den Secrets `APPLE_*` und lädt zu TestFlight hoch.
 Die Schritte bei Apple stehen in [APPLE.md](APPLE.md).

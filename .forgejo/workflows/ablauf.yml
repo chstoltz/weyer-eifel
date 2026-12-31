@@ -1,10 +1,10 @@
-# Läuft auf dem Forgejo-Runner. Jeder Push wird geprüft (Tests, Lint, Release-Bau); eine Marke v<RELEASE> signiert die App und legt sie als Veröffentlichung ab:
+# Läuft auf dem Forgejo-Runner, nur für eine Marke v<RELEASE>: prüft, signiert die App und legt sie als Veröffentlichung ab:
 #   git tag v$(cat RELEASE) && git push forgejo v$(cat RELEASE)
+# Pushes prüft und baut GitHub (.github/workflows/android.yml und ios.yml); der Signaturschlüssel bleibt hier.
 # Was geschieht, steht in .forgejo/ablauf.sh; gemeinsame Bausteine: Projekt ERPel.Werkzeuge, runner/
 name: Prüfen und veröffentlichen
 on:
   push:
-    branches: ['**']
     tags: ['v*']
 jobs:
   bauen:
@@ -37,22 +37,3 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: cd /w/${GITHUB_REPOSITORY#*/} && bash .forgejo/ablauf.sh veroeffentlichen
-
-  # iOS: Die App selbst übersetzt nur Xcode (bei GitHub, siehe .github/workflows/ios.yml); hier laufen die Logiktests und die Syntaxprüfung.
-  ios:
-    if: "!startsWith(github.ref, 'refs/tags/')"
-    runs-on: docker
-    timeout-minutes: 30
-    container:
-      image: swift:6.4
-      options: --memory 4500m --memory-swap 4500m
-    defaults: { run: { shell: bash } }
-    steps:
-      - name: Projekt holen
-        env: { TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
-        run: |
-          apt-get update -qq && apt-get install -yqq --no-install-recommends ca-certificates git >/dev/null 2>&1; ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime
-          mkdir -p /w && git clone -q --depth 1 "$GITHUB_SERVER_URL/chrsto/ERPel.Werkzeuge.git" /w/ERPel.Werkzeuge
-          bash /w/ERPel.Werkzeuge/runner/start.sh
-      - name: Prüfen
-        run: cd /w/${GITHUB_REPOSITORY#*/} && bash .forgejo/ablauf.sh ios

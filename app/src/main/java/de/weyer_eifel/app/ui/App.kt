@@ -52,6 +52,7 @@ sealed interface Screen {
     data class Karte(val layer: Layer, val focus: String? = null) : Screen
     data object Trail : Screen
     data object Market : Screen
+    data object Pickups : Screen
     data object Scan : Screen
     data object About : Screen
     data class Section(val title: String, val items: List<MenuItem>) : Screen
@@ -156,6 +157,7 @@ fun App(store: Store, link: String?, start: (Nav) -> Unit = {}, onLinkOpened: ()
                     is Screen.Karte -> MapScreen(store, top.layer, top.focus)
                     Screen.Trail -> Trail(store, nav)
                     Screen.Market -> Market(store, nav)
+                    Screen.Pickups -> Pickups(store)
                     Screen.About -> About(store, nav)
                     is Screen.Section -> SectionList(top, nav)
                     Screen.Scan -> Unit
@@ -190,6 +192,7 @@ private fun title(top: Screen?, tab: Tab): String = when (top) {
     is Screen.Karte -> top.layer.title
     Screen.Trail -> "Geschichtspfad"
     Screen.Market -> "Dorftrödel"
+    Screen.Pickups -> "Abfallkalender"
     Screen.About -> "Über die App"
     is Screen.Section -> top.title
     Screen.Scan -> ""

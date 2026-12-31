@@ -1,10 +1,12 @@
-# iOS-App für das Gerät bauen, ohne Signatur. Startet nur von Hand (gh workflow run ios.yml); Pushes bauen nichts.
-# Das Repository ist öffentlich, die Rechner von GitHub kosten dafür nichts. Die Logik prüft der Forgejo-Runner bei jedem Push.
+# iOS-App prüfen und für das Gerät bauen, ohne Signatur. Läuft bei jedem Push auf main und von Hand (gh workflow run ios.yml).
+# Das Repository ist öffentlich, die Rechner von GitHub kosten dafür nichts.
 # Der fertige Bau liegt als Datei an der Vorabversion „ios-unsigniert“; der Forgejo-Runner holt ihn dort, signiert ihn und
 # lädt ihn zu TestFlight hoch (.forgejo/workflows/apple.yml). Zertifikat und Schlüssel sieht GitHub nicht.
 name: iOS-Build
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:

@@ -8,6 +8,7 @@ enum Screen: Hashable {
     case map(Layer, focus: String?)
     case trail
     case market
+    case pickups
     case about
     case section(String, [MenuItem])
 }

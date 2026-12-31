@@ -73,6 +73,7 @@ struct RootView: View {
         case .map(let layer, let focus): MapScreen(layer: layer, focus: focus).navigationTitle(layer.title)
         case .trail: Trail().navigationTitle("Geschichtspfad")
         case .market: Market().navigationTitle("Dorftrödel")
+        case .pickups: Pickups().navigationTitle("Abfallkalender")
         case .about: About().navigationTitle("Über die App")
         case .section(let title, let items): SectionList(items: items).navigationTitle(title)
         }

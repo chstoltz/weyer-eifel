@@ -7,6 +7,7 @@ import de.weyer_eifel.app.data.MapData
 import de.weyer_eifel.app.data.Menu
 import de.weyer_eifel.app.data.Pages
 import de.weyer_eifel.app.data.Places
+import de.weyer_eifel.app.data.Waste
 import de.weyer_eifel.app.ui.Markers
 import de.weyer_eifel.app.work.Reminders
 import java.io.File
@@ -132,6 +133,24 @@ class ContentTest {
         assertEquals("Ort", page.title)
         assertTrue(page.body.contains("Text eins") && page.body.contains("Text zwei") && page.body.contains("Erster"))
         assertFalse(page.body.contains("<h1>"))
+    }
+
+    @Test fun abfallkalender() {
+        val list = Waste.parse("""{"stand":"2027-01-01T04:17:02+01:00","termine":[
+{"datum":"2027-01-08","art":"Leichtverpackungen"},{"datum":"2027-01-07","art":"Restabfall"},{"datum":"2027-01-07","art":"Bioabfall"},
+{"datum":"2027-01-07","art":"Restabfall"},{"datum":"kaputt","art":"Restabfall"},{"datum":"2027-01-09","art":" "},"unsinn"]}""")
+        assertEquals(2, list.size)
+        assertEquals(LocalDate.of(2027, 1, 7), list[0].day)
+        assertEquals(listOf("Bioabfall", "Restabfall"), list[0].kinds)
+        assertEquals(listOf("Bioabfall", "Leichtverpackungen", "Restabfall"), Waste.kinds(list))
+        val today = LocalDate.of(2027, 1, 7)
+        assertEquals(listOf(listOf("Bioabfall"), listOf("Leichtverpackungen")), Waste.coming(list, today, setOf("Restabfall")).map { it.kinds })
+        assertEquals(1, Waste.coming(list, today, setOf("Restabfall", "Bioabfall")).size)
+        assertEquals(1, Waste.coming(list, today.plusDays(1), emptySet()).size)
+        assertEquals(listOf("Heute", "Morgen", ""), listOf(0L, 1L, 2L).map { Waste.soon(today.plusDays(it), today) })
+        assertTrue(Waste.parse("""{"stand":null,"termine":[]}""").isEmpty())
+        assertTrue(runCatching { Waste.parse("""{"fehler":"Daten zurzeit nicht verfügbar"}""") }.isFailure)
+        assertTrue(runCatching { Waste.parse("<html>Wartung") }.isFailure)
     }
 
     /** Die mitgelieferten Daten müssen lesbar und in sich stimmig sein. */

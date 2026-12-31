@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.MeetingRoom
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.Recycling
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.Store
 import androidx.compose.material.icons.filled.Storefront
@@ -94,7 +95,8 @@ fun SectionList(section: Screen.Section, nav: Nav) = Page {
 fun Service(nav: Nav) {
     Page {
         Section("Alltag")
-        Tile(Icons.Filled.DeleteSweep, "Abfallentsorgung", "Abfuhrtermine und Abfallkalender") { nav.link("$P/aktuelles/abfallentsorgung") }
+        Tile(Icons.Filled.DeleteSweep, "Abfallkalender", "Die nächsten Abfuhrtermine in Weyer") { nav.open(Screen.Pickups) }
+        Tile(Icons.Filled.Recycling, "Abfallentsorgung", "Hinweise der Internetseite") { nav.link("$P/aktuelles/abfallentsorgung") }
         Tile(Icons.Filled.DirectionsBus, "Busfahrplan", "Linien und TaxiBusPlus") { nav.link("$P/aktuelles/busfahrplan") }
         Tile(Icons.Filled.Cloud, "Wetterstationen", "Messwerte aus Weyer") { nav.link("$P/aktuelles/wetterstationen-in-weyer") }
         Tile(Icons.Filled.SportsSoccer, "Fußball", "Ergebnisse und Tabelle") { nav.link("$P/aktuelles/fussball-ergebnisse") }
@@ -179,6 +181,7 @@ fun About(store: Data, nav: Nav) {
             "Kamera: nur zum Lesen von QR-Codes, Bilder verlassen das Gerät nicht.\n" +
             "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
             "Mitteilungen: für Termine, an die erinnert werden soll (die Erinnerung entsteht auf dem Gerät), und – nur nach Anmeldung oben – für Neuigkeiten über die gewählte Push-App.\n" +
+            "Abfallkalender: Die Abfuhrtermine kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
             "Aktualisierung: Die App fragt einmal am Tag bei GitHub (github.com) nach einer neuen Fassung; dabei erfährt GitHub die Internetadresse des Geräts.")
         Section("Karte")
         Text("Kartendaten © OpenStreetMap-Mitwirkende, Open Database License (ODbL), Stand ${runCatching { LocalDate.parse(store.map.date).format(DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMANY)) }.getOrDefault(store.map.date)}. " + store.places.note)

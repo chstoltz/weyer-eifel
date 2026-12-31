@@ -12,6 +12,13 @@ final class SiteTests: XCTestCase {
         XCTAssertEqual("http://example.org/a", Site.secure("http://example.org/a"))
     }
 
+    func testAbgerufenWerdenNurDieEigenenQuellen() {
+        XCTAssertTrue(Site.isSource(Site.events))
+        XCTAssertTrue(Site.isSource(Site.waste))
+        XCTAssertFalse(Site.isSource("https://api.eifel.cloud/api.php?was=anderes"))
+        XCTAssertFalse(Site.isSource("https://example.org/api.php?was=abfall"))
+    }
+
     func testVerweiseWerdenAufgeloest() {
         XCTAssertEqual("https://www.weyer-eifel.de/images/a%20b.jpg", Site.absolute("/images/a b.jpg"))
         XCTAssertEqual("https://weyer-eifel.de/index.php/x/z", Site.absolute("z", base: "https://weyer-eifel.de/index.php/x/y"))

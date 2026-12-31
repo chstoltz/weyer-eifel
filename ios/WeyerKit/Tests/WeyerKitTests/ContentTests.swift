@@ -145,6 +145,26 @@ final class ContentTests: XCTestCase {
         XCTAssertFalse(page.body.contains("<h1>"))
     }
 
+    func testAbfallkalender() throws {
+        let list = try Waste.parse("""
+        {"stand":"2027-01-01T04:17:02+01:00","termine":[
+        {"datum":"2027-01-08","art":"Leichtverpackungen"},{"datum":"2027-01-07","art":"Restabfall"},{"datum":"2027-01-07","art":"Bioabfall"},
+        {"datum":"2027-01-07","art":"Restabfall"},{"datum":"kaputt","art":"Restabfall"},{"datum":"2027-01-09","art":" "},"unsinn"]}
+        """)
+        XCTAssertEqual(2, list.count)
+        XCTAssertEqual(Day(2027, 1, 7), list[0].day)
+        XCTAssertEqual(["Bioabfall", "Restabfall"], list[0].kinds)
+        XCTAssertEqual(["Bioabfall", "Leichtverpackungen", "Restabfall"], Waste.kinds(list))
+        let today = Day(2027, 1, 7)
+        XCTAssertEqual([["Bioabfall"], ["Leichtverpackungen"]], Waste.coming(list, today: today, hidden: ["Restabfall"]).map(\.kinds))
+        XCTAssertEqual(1, Waste.coming(list, today: today, hidden: ["Restabfall", "Bioabfall"]).count)
+        XCTAssertEqual(1, Waste.coming(list, today: today.adding(days: 1), hidden: []).count)
+        XCTAssertEqual(["Heute", "Morgen", ""], [0, 1, 2].map { Waste.soon(today.adding(days: $0), today: today) })
+        XCTAssertTrue(try Waste.parse(#"{"stand":null,"termine":[]}"#).isEmpty)
+        XCTAssertThrowsError(try Waste.parse(#"{"fehler":"Daten zurzeit nicht verfügbar"}"#))
+        XCTAssertThrowsError(try Waste.parse("<html>Wartung"))
+    }
+
     /// Die mitgelieferten Daten (dieselben Dateien wie in der Android-App) müssen lesbar und in sich stimmig sein.
     func testMitgelieferteDaten() throws {
         let assets = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../../../app/src/main/assets").standardizedFileURL

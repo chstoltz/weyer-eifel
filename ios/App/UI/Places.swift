@@ -55,7 +55,8 @@ struct Service: View {
     var body: some View {
         Sheet {
             SectionTitle("Alltag")
-            Tile(icon: "trash", title: "Abfallentsorgung", text: "Abfuhrtermine und Abfallkalender") { nav.link(P + "/aktuelles/abfallentsorgung") }
+            Tile(icon: "trash", title: "Abfallkalender", text: "Die nächsten Abfuhrtermine in Weyer") { nav.open(.pickups) }
+            Tile(icon: "arrow.3.trianglepath", title: "Abfallentsorgung", text: "Hinweise der Internetseite") { nav.link(P + "/aktuelles/abfallentsorgung") }
             Tile(icon: "bus", title: "Busfahrplan", text: "Linien und TaxiBusPlus") { nav.link(P + "/aktuelles/busfahrplan") }
             Tile(icon: "cloud.sun", title: "Wetterstationen", text: "Messwerte aus Weyer") { nav.link(P + "/aktuelles/wetterstationen-in-weyer") }
             Tile(icon: "soccerball", title: "Fußball", text: "Ergebnisse und Tabelle") { nav.link(P + "/aktuelles/fussball-ergebnisse") }
@@ -166,6 +167,7 @@ struct About: View {
                  "Kamera: nur zum Lesen von QR-Codes, Bilder verlassen das Gerät nicht.\n" +
                  "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
                  "Mitteilungen: nur für Termine, an die erinnert werden soll; die Erinnerung entsteht auf dem Gerät.\n" +
+                 "Abfallkalender: Die Abfuhrtermine kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
                  "Kalender: Ein Termin wird erst nach Bestätigung im Fenster des Systems eingetragen; die App liest den Kalender nicht.")
             SectionTitle("Karte")
             Text("Kartendaten © OpenStreetMap-Mitwirkende, Open Database License (ODbL), Stand \(Day(store.map.date)?.text("d. MMMM yyyy") ?? store.map.date). " + store.places.note)

@@ -25,6 +25,13 @@ class SiteTest {
         assertEquals("http://example.org/a", Site.secure("http://example.org/a"))
     }
 
+    @Test fun abgerufenWerdenNurDieEigenenQuellen() {
+        assertTrue(Site.isSource(Site.EVENTS))
+        assertTrue(Site.isSource(Site.WASTE))
+        assertFalse(Site.isSource("https://api.eifel.cloud/api.php?was=anderes"))
+        assertFalse(Site.isSource("https://example.org/api.php?was=abfall"))
+    }
+
     @Test fun verweiseWerdenAufgeloest() {
         assertEquals("https://www.weyer-eifel.de/images/a%20b.jpg", Site.absolute("/images/a b.jpg"))
         assertEquals("https://weyer-eifel.de/index.php/x/z", Site.absolute("z", "https://weyer-eifel.de/index.php/x/y"))

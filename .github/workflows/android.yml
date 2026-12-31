@@ -1,0 +1,64 @@
+# Android-App prüfen und bauen: Tests, Lint, Release-Bau (unsigniert). Läuft bei jedem Push auf main.
+# Das Repository ist öffentlich, die Rechner von GitHub kosten dafür nichts.
+# Signiert und veröffentlicht wird weiter im Forgejo-Runner (Marke v<RELEASE>): Den Schlüssel sieht GitHub nicht.
+name: Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TZ: Europe/Berlin
+
+jobs:
+  bauen:
+    name: Tests, Lint, Bau
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # Dieselben Fassungen wie bisher im Forgejo-Runner
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.9.4
+      - name: Android-SDK
+        run: |
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdk" --licenses >/dev/null || true
+          "$sdk" --install 'build-tools;36.0.0' 'platforms;android-37.2' >/tmp/sdk.log 2>&1 || { tail -20 /tmp/sdk.log; exit 1; }
+      - name: Tests
+        run: gradle --console=plain --warning-mode=none -q testDebugUnitTest
+      - name: Lint
+        run: gradle --console=plain --warning-mode=none -q lintDebug
+      - name: Release-Bau
+        run: gradle --console=plain --warning-mode=none -q assembleRelease
+      - name: Bildschirmfotos aufbewahren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bilder
+          path: app/build/bilder
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Berichte aufbewahren
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: berichte
+          path: |
+            app/build/reports
+            app/build/test-results
+          if-no-files-found: ignore
+          retention-days: 14

@@ -18,7 +18,8 @@ data class Loaded(val text: String, val time: Long)
 
 /**
  * Abruf von weyer-eifel.de. Jede Antwort bleibt auf dem Gerät liegen: Die App zeigt sofort den letzten Stand
- * und funktioniert auch ohne Netz mit dem, was schon einmal geladen wurde. Abgerufen werden nur eigene Adressen.
+ * und funktioniert auch ohne Netz mit dem, was schon einmal geladen wurde. Abgerufen werden nur eigene Adressen
+ * und die Abfuhrtermine (`Site.WASTE`).
  */
 class Store(private val context: Context) {
     private val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).callTimeout(40, TimeUnit.SECONDS).build()
@@ -38,7 +39,7 @@ class Store(private val context: Context) {
 
     /** Frisch von der Internetseite; schlägt mit IOException fehl, wenn sie nicht erreichbar ist. */
     suspend fun fresh(url: String): Loaded = withContext(Dispatchers.IO) {
-        if (!Site.isOwn(url)) throw IOException("Fremde Adresse")
+        if (!Site.isSource(url)) throw IOException("Fremde Adresse")
         val request = Request.Builder().url(Site.secure(url)).header("User-Agent", "WeyerApp/${BuildConfig.VERSION_NAME} (Android)").build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("Die Internetseite antwortet mit Fehler ${response.code}.")
@@ -77,6 +78,8 @@ class Store(private val context: Context) {
         private const val LIMIT = 4L * 1024 * 1024
         const val VISITED = "besucht"
         const val REMIND = "erinnern"
+        /** Abfallarten, die im Abfallkalender ausgeblendet sind. */
+        const val WASTE_HIDDEN = "abfall-aus"
     }
 }
 

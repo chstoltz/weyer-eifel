@@ -9,12 +9,15 @@ struct Loaded: Sendable {
 }
 
 /// Abruf von weyer-eifel.de. Jede Antwort bleibt auf dem Gerät liegen: Die App zeigt sofort den letzten Stand
-/// und funktioniert auch ohne Netz mit dem, was schon einmal geladen wurde. Abgerufen werden nur eigene Adressen.
+/// und funktioniert auch ohne Netz mit dem, was schon einmal geladen wurde. Abgerufen werden nur eigene Adressen
+/// und die Abfuhrtermine (`Site.waste`).
 final class Store: @unchecked Sendable {
     static let shared = Store()
 
     static let visited = "besucht"
     static let remind = "erinnern"
+    /// Abfallarten, die im Abfallkalender ausgeblendet sind.
+    static let wasteHidden = "abfall-aus"
     private static let limit = 4 * 1024 * 1024
 
     struct Failure: LocalizedError {
@@ -71,9 +74,9 @@ final class Store: @unchecked Sendable {
 
     /// Frisch von der Internetseite; schlägt fehl, wenn sie nicht erreichbar ist.
     func fresh(_ url: String) async throws -> Loaded {
-        guard Site.isOwn(url), let address = URL(string: Site.secure(url)) else { throw Failure("Fremde Adresse") }
+        guard Site.isSource(url), let address = URL(string: Site.secure(url)) else { throw Failure("Fremde Adresse") }
         let (data, response) = try await session.data(from: address)
-        guard let http = response as? HTTPURLResponse, let final = http.url?.absoluteString, Site.isOwn(final), final.hasPrefix("https://") else { throw Failure("Unerwartete Antwort") }
+        guard let http = response as? HTTPURLResponse, let final = http.url?.absoluteString, Site.isSource(final), final.hasPrefix("https://") else { throw Failure("Unerwartete Antwort") }
         guard (200..<300).contains(http.statusCode) else { throw Failure("Die Internetseite antwortet mit Fehler \(http.statusCode).") }
         guard !data.isEmpty else { throw Failure("Leere Antwort") }
         guard data.count <= Store.limit else { throw Failure("Die Seite ist zu groß.") }
