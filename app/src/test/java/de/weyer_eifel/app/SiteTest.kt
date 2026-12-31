@@ -26,8 +26,9 @@ class SiteTest {
     }
 
     @Test fun abgerufenWerdenNurDieEigenenQuellen() {
-        assertTrue(Site.isSource(Site.EVENTS))
-        assertTrue(Site.isSource(Site.WASTE))
+        assertTrue(Site.isSource(Site.FEED))
+        for (url in listOf(Site.EVENTS, Site.MENU, Site.PLACES, Site.WASTE)) assertTrue(Site.isSource(url))
+        assertEquals("https://api.eifel.cloud/api.php?was=termine", Site.EVENTS)
         assertFalse(Site.isSource("https://api.eifel.cloud/api.php?was=anderes"))
         assertFalse(Site.isSource("https://example.org/api.php?was=abfall"))
     }

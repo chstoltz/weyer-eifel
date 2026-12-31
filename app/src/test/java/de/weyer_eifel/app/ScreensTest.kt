@@ -49,16 +49,15 @@ class ScreensTest {
 <item><title>Abfallkalender für das neue Jahr</title><link>https://weyer-eifel.de/index.php/beispiel-3</link><pubDate>Sat, 26 Dec 2026 09:00:00 +0000</pubDate></item>
 <item><title>Rückblick auf das Dorffest</title><link>https://weyer-eifel.de/index.php/beispiel-4</link><pubDate>Fri, 25 Dec 2026 09:00:00 +0000</pubDate></item>
 </channel></rss>""")
-        fun event(id: Int, title: String, plus: Long, time: String, venue: String, category: String) = """<li class="jem-event event_id$id"><h4><span itemprop="name">$title</span></h4>
-<meta itemprop="startDate" content="${date(plus)}$time" /><div itemprop="location"><span itemprop="name">$venue</span></div><div title="Category: $category">$category</div>
-<meta itemprop="url" content="https://weyer-eifel.de/index.php/termine/event/$id:x" /></li>"""
-        store.put(Site.EVENTS, "<html><body><ul>" + event(1, "Kneipenabend", 3, "T19:00+00:00", "Bürgerhaus", "Geselliges") + event(2, "Winterwanderung", 9, "T10:30+00:00", "Treffpunkt Kirche", "Sonstiges") +
-            event(3, "Karnevalssitzung", 24, "T19:11+00:00", "Bürgerhaus", "Karneval") + event(4, "Dorfputz", 40, "", "Feuerwehrhaus", "Sonstiges") + event(5, "Frühlingskonzert", 75, "T18:00+00:00", "Kirche", "Konzert") + "</ul></body></html>")
+        fun event(id: Int, title: String, plus: Long, time: String, venue: String, category: String) =
+            """{"id":"$id","titel":"$title","beginn":"${date(plus)}$time","ende":"","ort":"$venue","adresse":"","art":"$category","link":"https://weyer-eifel.de/index.php/termine/event/$id:x","bild":"","vorschau":""}"""
+        store.put(Site.EVENTS, """{"stand":"${date(0)}T04:17:02+01:00","termine":[""" + listOf(event(1, "Kneipenabend", 3, "T19:00", "Bürgerhaus", "Geselliges"), event(2, "Winterwanderung", 9, "T10:30", "Treffpunkt Kirche", "Sonstiges"),
+            event(3, "Karnevalssitzung", 24, "T19:11", "Bürgerhaus", "Karneval"), event(4, "Dorfputz", 40, "", "Feuerwehrhaus", "Sonstiges"), event(5, "Frühlingskonzert", 75, "T18:00", "Kirche", "Konzert")).joinToString(",") + "]}")
         store.put(Site.WASTE, """{"stand":"${date(0)}T04:17:02+01:00","termine":[{"datum":"${date(0)}","art":"Bioabfall"},{"datum":"${date(1)}","art":"Restabfall"},
 {"datum":"${date(1)}","art":"Restabfall 4wö"},{"datum":"${date(8)}","art":"Leichtverpackungen"},{"datum":"${date(15)}","art":"Papier Pappe Karton"},{"datum":"${date(40)}","art":"Grünschnitt"}]}""")
-        store.put(Site.BASE + "/index.php", """<html><body><div id="sp-menu"><ul class="sp-megamenu-parent">
-<li><a href="/index.php/ort">Ort</a><div><ul class="sp-dropdown-items"><li><a href="/index.php/ort/vereine">Vereine</a></li></ul></div></li>
-<li><a href="/index.php/geschichte">Geschichte</a></li><li><a href="/index.php/tourismus">Tourismus</a></li></ul></div></body></html>""")
+        store.put(Site.MENU, """{"stand":"${date(0)}T04:17:02+01:00","menue":[
+{"titel":"Ort","url":"https://www.weyer-eifel.de/index.php/ort","unter":[{"titel":"Vereine","url":"https://www.weyer-eifel.de/index.php/ort/vereine","unter":[]}]},
+{"titel":"Geschichte","url":"https://www.weyer-eifel.de/index.php/geschichte","unter":[]},{"titel":"Tourismus","url":"https://www.weyer-eifel.de/index.php/tourismus","unter":[]}]}""")
     }
 
     private fun shot(name: String, wait: String, start: (Nav) -> Unit) {

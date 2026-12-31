@@ -42,18 +42,11 @@ class ContentTest {
         assertNull(posts[1].date)
     }
 
-    private val list = """<html><body><ul class="eventlist">
-<li class="jem-event jem-row jem-odd1 event_id7 venue_id3" itemscope itemtype="https://schema.org/Event">
- <div class="jem-list-img"><div class="flyerimage"><a href="https://weyer-eifel.de/images/jem/events/plakat.jpg" class="flyermodal flyerimage"><img itemprop="image" src="https://weyer-eifel.de/images/jem/events/small/plakat.jpg" alt="x"></a></div></div>
- <div class="jem-event-details"><h4 title="Title: Musikabend"><span itemprop="name">Musikabend</span></h4>
- <div class="jem-list-row"><div class="jem-event-info" title="Date: 08.01.27, 19:00 Uhr"><span class="jem_date-1">08.01.27</span><meta itemprop="startDate" content="2027-01-08T19:00+00:00" /></div>
- <div class="jem-event-info" title="Venue: Dorfsaal" itemprop="location" itemscope itemtype="https://schema.org/Place"><span itemprop="name">Dorfsaal</span>
-  <div itemprop="address" hidden><meta itemprop="streetAddress" content="Musterweg 1" /><meta itemprop="postalCode" content="12345" /><meta itemprop="addressLocality" content="Musterort" /></div></div>
- <div class="jem-event-info" title="Category: Konzert"><i class="fa fa-tag"></i> Konzert </div></div></div>
- <meta itemprop="url" content="https://weyer-eifel.de/index.php/termine/event/7:musikabend" /></li>
-<li class="jem-event event_id3"><h4><span itemprop="name">Wandertag</span></h4><meta itemprop="startDate" content="2027-01-03" /></li>
-<li class="jem-event event_id9"><h4><span itemprop="name">Ohne Datum</span></h4></li>
-</ul></body></html>"""
+    private val list = """{"stand":"2026-12-31T04:17:02+01:00","termine":[
+{"id":"7","titel":"Musikabend","beginn":"2027-01-08T19:00","ende":"","ort":"Dorfsaal","adresse":"Musterweg 1, 12345 Musterort","art":"Konzert",
+ "link":"https://weyer-eifel.de/index.php/termine/event/7:musikabend","bild":"https://weyer-eifel.de/images/jem/events/plakat.jpg","vorschau":"https://weyer-eifel.de/images/jem/events/small/plakat.jpg"},
+{"id":"3","titel":"Wandertag","beginn":"2027-01-03","ende":"","ort":"","adresse":"","art":"","link":"","bild":"","vorschau":"/index.php/kein-bild"},
+{"id":"9","titel":"Ohne Datum","beginn":""}]}"""
 
     @Test fun termine() {
         val events = Events.parse(list)
@@ -70,6 +63,8 @@ class ContentTest {
         assertEquals("https://weyer-eifel.de/images/jem/events/small/plakat.jpg", e.thumb)
         assertNull(events[0].time)
         assertEquals("", events[0].venue)
+        assertNull(events[0].link)
+        assertNull(events[0].thumb)
     }
 
     @Test fun erinnerung() {
@@ -81,16 +76,16 @@ class ContentTest {
     }
 
     @Test fun menue() {
-        val menu = Menu.parse("""<div id="sp-menu"><ul class="sp-megamenu-parent">
-<li class="sp-menu-item sp-has-child"><a href="/index.php/ort">Ort</a><div class="sp-dropdown"><div class="sp-dropdown-inner"><ul class="sp-dropdown-items">
- <li class="sp-menu-item sp-has-child"><a href="/index.php/ort/a">Erstens</a><div class="sp-dropdown sp-dropdown-sub"><div><ul class="sp-dropdown-items"><li class="sp-menu-item"><a href="/index.php/ort/a/b">Tiefer</a></li></ul></div></div></li>
- <li class="sp-menu-item"><a href="/images/download/Plan.pdf" target="_blank">Plan</a></li></ul></div></div></li>
-<li class="sp-menu-item"><a href="/index.php/kontakt">Kontakt</a></li><li class="sp-menu-item"><a href="#"></a></li></ul></div>""")
+        val menu = Menu.parse("""{"stand":"2026-12-31T04:17:02+01:00","menue":[
+{"titel":"Ort","url":"http://www.weyer-eifel.de/index.php/ort","unter":[
+ {"titel":"Erstens","url":"https://www.weyer-eifel.de/index.php/ort/a","unter":[{"titel":"Tiefer","url":"https://www.weyer-eifel.de/index.php/ort/a/b","unter":[]}]},
+ {"titel":"Plan","url":"https://www.weyer-eifel.de/images/download/Plan.pdf"}]},
+{"titel":"Kontakt","url":"https://www.weyer-eifel.de/index.php/kontakt","unter":[]},{"titel":"","url":"https://www.weyer-eifel.de/"},{"titel":"Ohne Ziel","url":""}]}""")
         assertEquals(listOf("Ort", "Kontakt"), menu.map { it.title })
         assertEquals("https://www.weyer-eifel.de/index.php/ort", menu[0].url)
         assertEquals(listOf("Erstens", "Plan"), menu[0].children.map { it.title })
         assertEquals("Tiefer", menu[0].children[0].children.single().title)
-        assertTrue(Menu.parse("<p>nichts</p>").isEmpty())
+        assertTrue(Menu.parse("""{"menue":[]}""").isEmpty())
     }
 
     private fun b64(text: String) = Base64.getEncoder().encodeToString(text.toByteArray())

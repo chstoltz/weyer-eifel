@@ -10,7 +10,7 @@ struct Loaded: Sendable {
 
 /// Abruf von weyer-eifel.de. Jede Antwort bleibt auf dem Gerät liegen: Die App zeigt sofort den letzten Stand
 /// und funktioniert auch ohne Netz mit dem, was schon einmal geladen wurde. Abgerufen werden nur eigene Adressen
-/// und die Abfuhrtermine (`Site.waste`).
+/// und die eigene Schnittstelle (`Site.isSource`).
 final class Store: @unchecked Sendable {
     static let shared = Store()
 
@@ -25,8 +25,9 @@ final class Store: @unchecked Sendable {
         init(_ text: String) { errorDescription = text }
     }
 
-    /// Mitgelieferte Daten, dieselben Dateien wie in der Android-App.
+    /// Tafeln und Trödelstände: der zuletzt von `Site.places` geholte Stand, sonst der mitgelieferte.
     let places: Places
+    /// Mitgelieferte Daten, dieselben Dateien wie in der Android-App.
     let map: MapData
     let licenses: String
 
@@ -41,7 +42,6 @@ final class Store: @unchecked Sendable {
         func bundled(_ name: String, _ ending: String) -> Data {
             Bundle.main.url(forResource: name, withExtension: ending).flatMap { try? Data(contentsOf: $0) } ?? Data()
         }
-        places = (try? Places.parse(bundled("orte", "json"))) ?? .empty
         map = (try? MapData.parse(bundled("karte", "json"))) ?? .empty
         licenses = String(decoding: bundled("lizenzen", "txt"), as: UTF8.self)
 
@@ -58,12 +58,23 @@ final class Store: @unchecked Sendable {
         config.urlCache = nil
         config.httpAdditionalHeaders = ["User-Agent": "WeyerApp/\(Store.version) (iOS)"]
         session = URLSession(configuration: config)
+
+        var newer: Places?
+        if let data = try? Data(contentsOf: dir.appendingPathComponent(Store.name(Site.places))), let read = try? Places.parse(data), !read.stations.isEmpty { newer = read }
+        places = newer ?? (try? Places.parse(bundled("orte", "json"))) ?? .empty
     }
 
-    private func file(_ url: String) -> URL {
-        let hash = SHA256.hash(data: Data(url.utf8)).map { String(format: "%02x", $0) }.joined()
-        return dir.appendingPathComponent(String(hash.prefix(40)))
+    /// Sieht höchstens einmal am Tag nach neuen Orten; sie gelten ab dem nächsten Start der App.
+    func refreshPlaces() async {
+        if let old = cached(Site.places), Date().timeIntervalSince(old.time) < 24 * 3600 { return }
+        _ = try? await fresh(Site.places)
     }
+
+    private static func name(_ url: String) -> String {
+        String(SHA256.hash(data: Data(url.utf8)).map { String(format: "%02x", $0) }.joined().prefix(40))
+    }
+
+    private func file(_ url: String) -> URL { dir.appendingPathComponent(Store.name(url)) }
 
     /// Letzter gespeicherter Stand, falls vorhanden.
     func cached(_ url: String) -> Loaded? {

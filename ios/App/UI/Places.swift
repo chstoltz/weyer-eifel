@@ -7,7 +7,7 @@ private let tour = "https://www.outdooractive.com/de/r/352097914"
 /// Entdecken: was Gäste und Einwohner:innen im Ort finden, dazu alle Bereiche der Internetseite.
 struct Discover: View {
     @Environment(Nav.self) private var nav
-    @State private var menu = Loader(Site.base + "/index.php") { try SiteMenu.parse($0) }
+    @State private var menu = Loader(Site.menu) { try SiteMenu.parse($0) }
 
     var body: some View {
         let loaded = menu.state.value ?? []
@@ -167,7 +167,7 @@ struct About: View {
                  "Kamera: nur zum Lesen von QR-Codes, Bilder verlassen das Gerät nicht.\n" +
                  "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
                  "Mitteilungen: nur für Termine, an die erinnert werden soll; die Erinnerung entsteht auf dem Gerät.\n" +
-                 "Abfallkalender: Die Abfuhrtermine kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
+                 "Termine, Abfallkalender, Menü und die Orte der Karte kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei weyer-eifel.de und Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
                  "Kalender: Ein Termin wird erst nach Bestätigung im Fenster des Systems eingetragen; die App liest den Kalender nicht.")
             SectionTitle("Karte")
             Text("Kartendaten © OpenStreetMap-Mitwirkende, Open Database License (ODbL), Stand \(Day(store.map.date)?.text("d. MMMM yyyy") ?? store.map.date). " + store.places.note)

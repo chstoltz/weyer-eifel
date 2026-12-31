@@ -6,6 +6,7 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -19,7 +20,7 @@ data class Loaded(val text: String, val time: Long)
 /**
  * Abruf von weyer-eifel.de. Jede Antwort bleibt auf dem Gerät liegen: Die App zeigt sofort den letzten Stand
  * und funktioniert auch ohne Netz mit dem, was schon einmal geladen wurde. Abgerufen werden nur eigene Adressen
- * und die Abfuhrtermine (`Site.WASTE`).
+ * und die eigene Schnittstelle (`Site.isSource`).
  */
 class Store(private val context: Context) {
     private val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).callTimeout(40, TimeUnit.SECONDS).build()
@@ -71,7 +72,19 @@ class Store(private val context: Context) {
 
     // --- mitgelieferte Daten ---
 
-    val places: Places by lazy { Places.parse(context.assets.open("orte.json").bufferedReader().use { it.readText() }) }
+    /** Tafeln und Trödelstände: der zuletzt von `Site.PLACES` geholte Stand, sonst der mitgelieferte. */
+    val places: Places by lazy {
+        runCatching { Places.parse(file(Site.PLACES).readText()) }.getOrNull()?.takeIf { it.stations.isNotEmpty() }
+            ?: Places.parse(context.assets.open("orte.json").bufferedReader().use { it.readText() })
+    }
+
+    /** Sieht höchstens einmal am Tag nach neuen Orten; sie gelten ab dem nächsten Start der App. */
+    suspend fun refreshPlaces() {
+        val old = cached(Site.PLACES)
+        if (old != null && System.currentTimeMillis() - old.time < 24 * 3600_000L) return
+        try { fresh(Site.PLACES) } catch (e: CancellationException) { throw e } catch (_: Exception) {}
+    }
+
     val map: MapData by lazy { MapData.parse(context.assets.open("karte.json").bufferedReader().use { it.readText() }) }
 
     companion object {

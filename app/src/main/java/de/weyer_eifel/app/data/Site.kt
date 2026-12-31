@@ -7,9 +7,13 @@ object Site {
     const val HOST = "weyer-eifel.de"
     const val BASE = "https://www.weyer-eifel.de"
     const val FEED = "$BASE/index.php?format=feed&type=rss"
-    const val EVENTS = "$BASE/index.php/termine"
-    /** Abfuhrtermine: eigene Schnittstelle, die einmal am Tag bei Abfall+ nachsieht (docs/TECHNIK.md). */
-    const val WASTE = "https://api.eifel.cloud/api.php?was=abfall"
+    /** Eigene Schnittstelle: holt einmal am Tag Termine, Menü, Orte und Abfuhrtermine und reicht sie aufbereitet weiter (docs/TECHNIK.md). */
+    private const val API = "https://api.eifel.cloud/api.php?was="
+    const val EVENTS = API + "termine"
+    const val MENU = API + "menue"
+    const val PLACES = API + "orte"
+    const val WASTE = API + "abfall"
+    private val api = setOf(EVENTS, MENU, PLACES, WASTE)
 
     private val images = setOf("jpg", "jpeg", "png", "gif", "webp")
     private val documents = setOf("pdf", "doc", "docx", "xls", "xlsx", "odt", "ods", "zip", "gpx", "ics")
@@ -30,8 +34,8 @@ object Site {
         return (u.scheme == "https" || u.scheme == "http") && (host == HOST || host == "www.$HOST")
     }
 
-    /** Darf die App diese Adresse von sich aus abrufen? Die Internetseite des Ortes und die Abfuhrtermine. */
-    fun isSource(url: String): Boolean = isOwn(url) || url == WASTE
+    /** Darf die App diese Adresse von sich aus abrufen? Die Internetseite des Ortes und die eigene Schnittstelle. */
+    fun isSource(url: String): Boolean = isOwn(url) || url in api
 
     /** Eigene Adressen immer verschlüsselt abrufen (die Tafeln im Ort tragen http://). */
     fun secure(url: String): String = if (isOwn(url) && url.startsWith("http://", true)) "https://" + url.substring(7) else url

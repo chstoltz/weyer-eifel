@@ -13,8 +13,9 @@ final class SiteTests: XCTestCase {
     }
 
     func testAbgerufenWerdenNurDieEigenenQuellen() {
-        XCTAssertTrue(Site.isSource(Site.events))
-        XCTAssertTrue(Site.isSource(Site.waste))
+        XCTAssertTrue(Site.isSource(Site.feed))
+        for url in [Site.events, Site.menu, Site.places, Site.waste] { XCTAssertTrue(Site.isSource(url)) }
+        XCTAssertEqual("https://api.eifel.cloud/api.php?was=termine", Site.events)
         XCTAssertFalse(Site.isSource("https://api.eifel.cloud/api.php?was=anderes"))
         XCTAssertFalse(Site.isSource("https://example.org/api.php?was=abfall"))
     }

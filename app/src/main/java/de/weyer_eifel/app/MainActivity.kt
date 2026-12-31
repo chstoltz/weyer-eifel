@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import de.weyer_eifel.app.data.Store
 import de.weyer_eifel.app.ui.App
@@ -22,6 +23,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) link.value = intent?.getStringExtra(Reminders.LINK)
         setContent {
             val store = remember { Store(applicationContext) }
+            LaunchedEffect(Unit) { store.refreshPlaces() }
             WeyerTheme { App(store, link.value) { link.value = null } }
         }
     }

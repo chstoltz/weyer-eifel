@@ -67,7 +67,7 @@ private fun Page(content: @Composable () -> Unit) = Column(Modifier.fillMaxSize(
 /** Entdecken: was Gäste und Einwohner:innen im Ort finden, dazu alle Bereiche der Internetseite. */
 @Composable
 fun Discover(store: Data, nav: Nav) {
-    val menu by rememberLoaded(store, Site.BASE + "/index.php", 0) { Menu.parse(it) }
+    val menu by rememberLoaded(store, Site.MENU, 0) { Menu.parse(it) }
     val items = (menu as? Load.Ready)?.value?.ifEmpty { null } ?: Menu.fallback
     Page {
         Section("Unterwegs in Weyer")
@@ -181,7 +181,7 @@ fun About(store: Data, nav: Nav) {
             "Kamera: nur zum Lesen von QR-Codes, Bilder verlassen das Gerät nicht.\n" +
             "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
             "Mitteilungen: für Termine, an die erinnert werden soll (die Erinnerung entsteht auf dem Gerät), und – nur nach Anmeldung oben – für Neuigkeiten über die gewählte Push-App.\n" +
-            "Abfallkalender: Die Abfuhrtermine kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
+            "Termine, Abfallkalender, Menü und die Orte der Karte kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei weyer-eifel.de und Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
             "Aktualisierung: Die App fragt einmal am Tag bei GitHub (github.com) nach einer neuen Fassung; dabei erfährt GitHub die Internetadresse des Geräts.")
         Section("Karte")
         Text("Kartendaten © OpenStreetMap-Mitwirkende, Open Database License (ODbL), Stand ${runCatching { LocalDate.parse(store.map.date).format(DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMANY)) }.getOrDefault(store.map.date)}. " + store.places.note)

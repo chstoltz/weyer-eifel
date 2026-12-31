@@ -1,5 +1,4 @@
 import Foundation
-import SwiftSoup
 
 /// Ein Eintrag der Seitennavigation.
 public struct MenuItem: Hashable, Sendable {
@@ -10,23 +9,23 @@ public struct MenuItem: Hashable, Sendable {
     public init(_ title: String, _ url: String, _ children: [MenuItem] = []) { self.title = title; self.url = url; self.children = children }
 }
 
-/// Hauptmenü der Internetseite: So folgt die App neuen Seiten von selbst.
+/// Hauptmenü der Internetseite: So folgt die App neuen Seiten von selbst. `Site.menu` liefert es aufbereitet.
 public enum SiteMenu {
-    public static func parse(_ html: String, url: String = Site.base) throws -> [MenuItem] {
-        guard let root = try SwiftSoup.parse(html, url).select("#sp-menu ul.sp-megamenu-parent").first() else { return [] }
-        return try items(root, url)
+    public struct Unreadable: Error {}
+
+    /// Antwort der Schnittstelle: `{"stand": …, "menue": [{"titel", "url", "unter": […]}]}`.
+    public static func parse(_ json: String) throws -> [MenuItem] {
+        guard let root = try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any], let list = root["menue"] as? [Any] else { throw Unreadable() }
+        return items(list)
     }
 
-    private static func items(_ list: Element, _ base: String) throws -> [MenuItem] {
+    private static func items(_ list: [Any]) -> [MenuItem] {
         var result: [MenuItem] = []
-        for li in list.children().array() where li.tagName() == "li" {
-            guard let a = li.children().array().first(where: { $0.tagName() == "a" }) else { continue }
-            let title = try a.text().trimmed
-            let target = Site.absolute(try a.attr("href"), base: base)
-            var below: [MenuItem] = []
-            if let box = li.children().array().first(where: { $0.tagName() == "div" }), let sub = try box.select("ul.sp-dropdown-items").first() { below = try items(sub, base) }
-            if title.isEmpty || (target == nil && below.isEmpty) { continue }
-            result.append(MenuItem(title, target ?? base, below))
+        for item in list {
+            guard let entry = item as? [String: Any] else { continue }
+            let title = (entry["titel"] as? String ?? "").trimmed
+            guard !title.isEmpty, let url = Site.absolute(entry["url"] as? String ?? "") else { continue }
+            result.append(MenuItem(title, url, items(entry["unter"] as? [Any] ?? [])))
         }
         return result
     }

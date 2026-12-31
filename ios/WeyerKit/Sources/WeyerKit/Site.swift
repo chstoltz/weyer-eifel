@@ -18,9 +18,13 @@ public enum Site {
     public static let host = "weyer-eifel.de"
     public static let base = "https://www.weyer-eifel.de"
     public static let feed = base + "/index.php?format=feed&type=rss"
-    public static let events = base + "/index.php/termine"
-    /// Abfuhrtermine: eigene Schnittstelle, die einmal am Tag bei Abfall+ nachsieht (docs/TECHNIK.md).
-    public static let waste = "https://api.eifel.cloud/api.php?was=abfall"
+    /// Eigene Schnittstelle: holt einmal am Tag Termine, Menü, Orte und Abfuhrtermine und reicht sie aufbereitet weiter (docs/TECHNIK.md).
+    private static let api = "https://api.eifel.cloud/api.php?was="
+    public static let events = api + "termine"
+    public static let menu = api + "menue"
+    public static let places = api + "orte"
+    public static let waste = api + "abfall"
+    private static let sources: Set<String> = [events, menu, places, waste]
 
     private static let images: Set<String> = ["jpg", "jpeg", "png", "gif", "webp"]
     private static let documents: Set<String> = ["pdf", "doc", "docx", "xls", "xlsx", "odt", "ods", "zip", "gpx", "ics"]
@@ -37,8 +41,8 @@ public enum Site {
         return secure(u.absoluteURL.absoluteString)
     }
 
-    /// Darf die App diese Adresse von sich aus abrufen? Die Internetseite des Ortes und die Abfuhrtermine.
-    public static func isSource(_ url: String) -> Bool { isOwn(url) || url == waste }
+    /// Darf die App diese Adresse von sich aus abrufen? Die Internetseite des Ortes und die eigene Schnittstelle.
+    public static func isSource(_ url: String) -> Bool { isOwn(url) || sources.contains(url) }
 
     /// Gehört die Adresse zur Internetseite des Ortes?
     public static func isOwn(_ url: String) -> Bool {

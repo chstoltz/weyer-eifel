@@ -16,7 +16,7 @@ public struct FleaMarket: Hashable, Sendable {
     public let stands: [Coordinate]
 }
 
-/// Mitgelieferte Orte (orte.json, dieselbe Datei wie in der Android-App).
+/// Orte: mitgeliefert (orte.json, dieselbe Datei wie in der Android-App) oder der neuere Stand von `Site.places`.
 public struct Places: Hashable, Sendable {
     public let note: String
     public let stations: [Station]

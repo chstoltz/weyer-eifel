@@ -9,18 +9,29 @@ Die App hat keinen eigenen Server. Sie liest die öffentliche Internetseite:
 | Inhalt | Quelle | Code |
 |---|---|---|
 | Aktuelles | RSS-Feed `index.php?format=feed&type=rss` | `data/Feed.kt` |
-| Termine | Liste des Joomla Event Managers unter `index.php/termine` (schema.org-Angaben) | `data/Events.kt` |
+| Termine | `https://api.eifel.cloud/api.php?was=termine` (siehe unten) | `data/Events.kt` |
 | Seiten | Inhalt aus `#sp-component` bzw. `articleBody`, bereinigt | `data/Page.kt` |
-| Bereiche | Hauptmenü `#sp-menu` der Startseite | `data/Menu.kt` |
+| Bereiche | Hauptmenü der Startseite: `https://api.eifel.cloud/api.php?was=menue` (siehe unten) | `data/Menu.kt` |
 | Abfallkalender | `https://api.eifel.cloud/api.php?was=abfall` (siehe unten) | `data/Waste.kt` |
+| Tafeln, Trödelstände | `https://api.eifel.cloud/api.php?was=orte` (siehe unten), sonst die mitgelieferte `orte.json` | `data/Store.kt` |
 
-`data/Store.kt` ruft nur Adressen von weyer-eifel.de und den Abfallkalender ab und legt jede Antwort auf dem Gerät ab: Die App zeigt sofort den letzten Stand
-und holt danach den neuen. Ändert die Internetseite ihren Aufbau, sind die vier Dateien oben anzupassen; die Tests in
+`data/Store.kt` ruft nur Adressen von weyer-eifel.de und die eigene Schnittstelle ab und legt jede Antwort auf dem Gerät ab: Die App zeigt sofort den letzten Stand
+und holt danach den neuen. Ändert die Internetseite ihren Aufbau, sind `data/Feed.kt` und `data/Page.kt` anzupassen, für Termine und Menü `cron.php` (siehe unten); die Tests in
 `app/src/test` bilden den Aufbau mit erfundenen Beispielen nach.
 
-**Abfallkalender:** Die einzige Quelle außerhalb von weyer-eifel.de. Abfall+ (Abfallkalender des Kreises) hat keine dokumentierte
-Schnittstelle, und nicht jedes Gerät soll dort einzeln anfragen. Deshalb holt ein kleiner eigener Dienst (`cron.php`, einmal am Tag) die
-Termine für Weyer und reicht sie als JSON weiter (`api.php`): `{"stand": …, "termine": [{"datum": "2027-01-07", "art": "Restabfall"}]}`.
+**Eigene Schnittstelle (api.eifel.cloud):** Ein kleiner eigener Dienst holt einmal am Tag (`cron.php`), was sich nicht jedes Gerät einzeln
+holen soll, und reicht es als JSON weiter (`api.php`); `stand` sagt jeweils, wann geholt wurde. Neues erscheint dadurch spätestens am Folgetag.
+
+- `was=termine`: Terminliste des Joomla Event Managers (`index.php/termine`, schema.org-Angaben), aufbereitet zu
+  `{"stand": …, "termine": [{"id", "titel", "beginn", "ende", "ort", "adresse", "art", "link", "bild", "vorschau"}]}`; Zeiten sind Ortszeit
+  (`2027-01-08T19:00`, ganztägig nur der Tag).
+- `was=menue`: Hauptmenü `#sp-menu` der Startseite als Baum `{"stand": …, "menue": [{"titel", "url", "unter": […]}]}`.
+- `was=orte`: Inhalt von `app/src/main/assets/orte.json` aus diesem Repository (Zweig `main`), dazu `stand`. Die Apps sehen höchstens einmal am
+  Tag nach und zeigen den neuen Stand ab dem nächsten Start; bis dahin und ohne Netz gilt die mitgelieferte Datei. Neue Trödelstände
+  brauchen so keine neue App-Fassung: Datei ändern und nach `main` bringen.
+- `was=abfall`: Abfall+ (Abfallkalender des Kreises) hat keine dokumentierte Schnittstelle. Der Dienst holt die Termine für Weyer:
+  `{"stand": …, "termine": [{"datum": "2027-01-07", "art": "Restabfall"}]}`.
+
 Die beiden Dateien liegen nicht in diesem Repository. Welche Abfallarten jemand ausblendet, bleibt auf dem Gerät.
 
 Mit Zugang zur Joomla-Verwaltung lassen sich Push-Mitteilungen und eine feste Termin-Schnittstelle ergänzen.
