@@ -14,6 +14,8 @@ object Site {
     const val PLACES = API + "orte"
     const val CLUBS = API + "vereine"
     const val WASTE = API + "abfall"
+    /** Mitteilungen: Schlüssel des Versenders holen (GET, mit `&app=`), Gerät an- und abmelden (POST). */
+    const val PUSH = API + "push"
     private val api = setOf(EVENTS, MENU, PLACES, CLUBS, WASTE)
 
     private val images = setOf("jpg", "jpeg", "png", "gif", "webp")

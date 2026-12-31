@@ -20,7 +20,7 @@ Alles aus [weyer-eifel.de](https://www.weyer-eifel.de) in der Hosentasche – f�
 
 Die Bilder zeigen erfundene Meldungen und Termine.
 
-Mitteilungen über Neuigkeiten sind vorbereitet (UnifiedPush, z. B. Sunup oder ntfy, oder die Google-Dienste).
+Auf Wunsch meldet die App neue Meldungen der Internetseite als Mitteilung (Android: über die Google-Dienste oder eine UnifiedPush-App wie Sunup oder ntfy; iPhone: über Apple).
 
 Die App kommt ohne Konto, ohne Werbung und ohne Auswertung der Nutzung aus. Was einmal geladen wurde, bleibt auch ohne Netz lesbar.
 Inhalte fremder Dienste (Karten, Videos, Wetter) lädt sie nie von selbst.
@@ -28,7 +28,7 @@ Inhalte fremder Dienste (Karten, Videos, Wetter) lädt sie nie von selbst.
 Für Android ab Version 12. Die APK gibt es unter [Releases](https://github.com/chstoltz/weyer-eifel/releases/latest); installiert wird sie von Hand
 (Side-Loading). Danach hält sich die App selbst aktuell: Sie fragt einmal am Tag nach einer neuen Fassung und installiert sie auf Wunsch.
 
-Die Fassung für iPhone und iPad liegt im Ordner `ios/` (gleicher Umfang, ohne Mitteilungen über Neuigkeiten); sie wird zunächst über TestFlight verteilt.
+Die Fassung für iPhone und iPad liegt im Ordner `ios/` (gleicher Umfang); sie wird zunächst über TestFlight verteilt.
 
 Wie die App aufgebaut ist und wie sie gebaut wird, steht in [docs/TECHNIK.md](docs/TECHNIK.md).
 

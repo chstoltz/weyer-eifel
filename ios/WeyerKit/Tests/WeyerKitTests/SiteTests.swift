@@ -99,4 +99,18 @@ final class SiteTests: XCTestCase {
         // Norden ist oben
         XCTAssertLessThan(c.screen(Spot(0, 500)).y, c.screen(Spot(0, 0)).y)
     }
+
+    func testMitteilungen() throws {
+        XCTAssertEqual("00ab10ff", Push.token(Data([0x00, 0xab, 0x10, 0xff])))
+        let on = try XCTUnwrap(JSONSerialization.jsonObject(with: Push.message(token: "ab12", on: true)) as? [String: Any])
+        XCTAssertEqual(["weyer", "meldungen", "apns", "ab12"], ["app", "kanal", "art", "adresse"].map { on[$0] as? String })
+        let off = try XCTUnwrap(JSONSerialization.jsonObject(with: Push.message(token: "ab12", on: false)) as? [String: Any])
+        XCTAssertEqual(false, off["an"] as? Bool)
+        XCTAssertEqual("ab12", off["adresse"] as? String)
+        XCTAssertNil(off["kanal"])
+        XCTAssertTrue(Site.push.hasPrefix("https://api.eifel.cloud/"))
+        XCTAssertEqual("https://weyer-eifel.de/index.php/x", Push.link(["url": "http://weyer-eifel.de/index.php/x"]))
+        XCTAssertNil(Push.link(["url": "https://example.org/"]))
+        XCTAssertNil(Push.link(["aps": ["alert": "x"]]))
+    }
 }

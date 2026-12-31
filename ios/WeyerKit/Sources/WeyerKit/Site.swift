@@ -25,6 +25,8 @@ public enum Site {
     public static let places = api + "orte"
     public static let clubs = api + "vereine"
     public static let waste = api + "abfall"
+    /// Mitteilungen: Gerät an- und abmelden (POST)
+    public static let push = api + "push"
     private static let sources: Set<String> = [events, menu, places, clubs, waste]
 
     private static let images: Set<String> = ["jpg", "jpeg", "png", "gif", "webp"]

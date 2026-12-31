@@ -1,8 +1,6 @@
 package de.weyer_eifel.app.ui
 
 import android.Manifest
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -77,18 +75,24 @@ fun UpdateCard(always: Boolean, modifier: Modifier = Modifier) {
     }
 }
 
-/** Mitteilungen über Neuigkeiten: Empfangsweg wählen. Vorbereitung – versendet wird noch nichts. */
+/** Mitteilungen über neue Meldungen: Empfangsweg wählen, an- und abmelden. */
 @Composable
 fun PushCard() {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val endpoint by Push.endpoint.collectAsState()
     var current by remember { mutableStateOf(Push.current(context)) }
     val options = remember { Push.distributors(context) }
     var wanted by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { Push.load(context) }
 
     fun register(pkg: String) {
-        if (Push.register(context, pkg)) current = pkg else Toast.makeText(context, "Die Anmeldung hat nicht geklappt.", Toast.LENGTH_LONG).show()
+        busy = true
+        scope.launch {
+            if (Push.register(context, pkg)) current = pkg else Toast.makeText(context, "Die Anmeldung hat nicht geklappt. Besteht eine Verbindung zum Internet?", Toast.LENGTH_LONG).show()
+            busy = false
+        }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val pkg = wanted
@@ -98,20 +102,20 @@ fun PushCard() {
 
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Mitteilungen über Neuigkeiten", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text("In Vorbereitung: Sobald die Internetseite Neuigkeiten versendet, kommen sie hier an. Der Empfang läuft über eine Push-App wie Sunup oder ntfy" +
-                (if (Push.VAPID.isNotEmpty()) " oder über die Google-Dienste des Geräts." else "; der Weg über die Google-Dienste folgt mit dem Versand."), style = MaterialTheme.typography.bodyMedium)
+            Text("Neue Meldungen als Mitteilung", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text("Erscheint auf weyer-eifel.de eine neue Meldung, zeigt Ihr Gerät sie an – auch wenn die App geschlossen ist. " +
+                "Dafür merkt sich der Dienst der App nur die Empfangsadresse dieses Geräts.", style = MaterialTheme.typography.bodyMedium)
             val active = current
             if (active != null && endpoint.isNotEmpty()) {
                 Text("Angemeldet über ${Push.label(context, active)}.", fontWeight = FontWeight.SemiBold)
-                if (Push.VAPID.isEmpty()) OutlinedButton(onClick = {
-                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Testadresse", endpoint))
-                }) { Text("Testadresse kopieren") }
                 OutlinedButton(onClick = { Push.unregister(context); current = null }) { Text("Abmelden") }
+            } else if (active != null) {
+                Text("Die Anmeldung über ${Push.label(context, active)} läuft …", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { Push.unregister(context); current = null }) { Text("Abbrechen") }
             } else if (options.isEmpty()) {
-                Text("Auf diesem Gerät ist keine Push-App eingerichtet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Auf diesem Gerät gibt es weder die Google-Dienste noch eine Push-App wie Sunup oder ntfy.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else for (pkg in options) {
-                FilledTonalButton(onClick = {
+                FilledTonalButton(enabled = !busy, onClick = {
                     if (Reminders.allowed(context)) register(pkg) else { wanted = pkg; permission.launch(Manifest.permission.POST_NOTIFICATIONS) }
                 }) { Text("Empfangen über ${Push.label(context, pkg)}") }
             }

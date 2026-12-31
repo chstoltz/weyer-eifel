@@ -89,6 +89,14 @@ def profil(asc):
             "identifier": BUNDLE, "name": NAME, "platform": "IOS"}}})["data"]["id"]
         print(f"Kennung {BUNDLE} angelegt.")
 
+    # Mitteilungen (Push): Die Kennung braucht die Fähigkeit, sonst trägt das Profil die Berechtigung aps-environment nicht
+    have = {c["attributes"]["capabilityType"] for c in asc.call("GET", f"/bundleIds/{bundle}/bundleIdCapabilities")["data"]}
+    if "PUSH_NOTIFICATIONS" not in have:
+        asc.call("POST", "/bundleIdCapabilities", {"data": {"type": "bundleIdCapabilities",
+            "attributes": {"capabilityType": "PUSH_NOTIFICATIONS", "settings": []},
+            "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle}}}}})
+        print("Fähigkeit „Push Notifications“ eingeschaltet.")
+
     want = hashlib.sha1(zertifikat()).hexdigest()
     cert = None
     for c in asc.call("GET", "/certificates", limit=200)["data"]:
@@ -102,15 +110,20 @@ def profil(asc):
         a = p["attributes"]
         if a["profileType"] == "IOS_APP_STORE" and a["profileState"] == "ACTIVE":
             certs = {c["id"] for c in asc.call("GET", f"/profiles/{p['id']}/certificates")["data"]}
-            if cert in certs:
+            content = base64.b64decode(a["profileContent"])
+            if cert in certs and "aps-environment" in rechte_im_profil(content):
                 print(f"Profil „{a['name']}“ gibt es schon.")
-                return base64.b64decode(a["profileContent"])
+                return content
     content = asc.call("POST", "/profiles", {"data": {"type": "profiles",
         "attributes": {"name": f"{NAME} App Store {time.strftime('%Y%m%d%H%M')}", "profileType": "IOS_APP_STORE"},
         "relationships": {"bundleId": {"data": {"type": "bundleIds", "id": bundle}},
                           "certificates": {"data": [{"type": "certificates", "id": cert}]}}}})["data"]["attributes"]["profileContent"]
     print("Profil angelegt.")
     return base64.b64decode(content)
+
+
+def rechte_im_profil(provision: bytes):
+    return plistlib.loads(provision[provision.index(b"<?xml"):provision.index(b"</plist>") + 8])["Entitlements"]
 
 
 def signieren(work: Path, provision: bytes):
@@ -135,10 +148,12 @@ def signieren(work: Path, provision: bytes):
     print(f"Bau {short} ({build}), in der App angezeigt als {info.get('WeyerVersion')}")
 
     # Berechtigungen müssen zum Profil passen: Apple lehnt Programme ohne sie ab (Fehler 90166)
-    erlaubt = plistlib.loads(provision[provision.index(b"<?xml"):provision.index(b"</plist>") + 8])["Entitlements"]
+    erlaubt = rechte_im_profil(provision)
+    if "aps-environment" not in erlaubt:
+        sys.exit("Das Profil erlaubt keine Mitteilungen (aps-environment fehlt).")
     if erlaubt.get("application-identifier") != f"{team}.{BUNDLE}":
         sys.exit("Das Profil gehört nicht zu dieser App.")
-    rechte = {k: erlaubt[k] for k in ("application-identifier", "com.apple.developer.team-identifier", "get-task-allow", "beta-reports-active") if k in erlaubt}
+    rechte = {k: erlaubt[k] for k in ("application-identifier", "com.apple.developer.team-identifier", "get-task-allow", "beta-reports-active", "aps-environment") if k in erlaubt}
     (work / "rechte.plist").write_bytes(plistlib.dumps(rechte))
     (app / "embedded.mobileprovision").write_bytes(provision)
 
@@ -162,7 +177,7 @@ def signieren(work: Path, provision: bytes):
         pem.unlink(missing_ok=True)
         os.umask(old)
     shown = subprocess.run(["rcodesign", "print-signature-info", str(app / NAME)], capture_output=True, text=True).stdout
-    if f"<string>{team}.{BUNDLE}</string>" not in shown:
+    if f"<string>{team}.{BUNDLE}</string>" not in shown or "aps-environment" not in shown:
         sys.exit("Berechtigungen fehlen in der Signatur.")
     ipa = work / f"Weyer-{short}-{build}.ipa"
     subprocess.run(["zip", "-qryX", str(ipa), "Payload"], cwd=work, check=True)

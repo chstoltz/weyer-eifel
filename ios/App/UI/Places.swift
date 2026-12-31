@@ -165,6 +165,33 @@ struct Market: View {
     }
 }
 
+/// Schalter für Mitteilungen über neue Meldungen.
+struct PushToggle: View {
+    @Environment(Nav.self) private var nav
+    @State private var on = PushNews.on
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { on }, set: { want in switched(want) })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Neue Meldungen als Mitteilung").font(.headline).foregroundStyle(Color.wOnSurface)
+                Text("Erscheint auf weyer-eifel.de eine neue Meldung, zeigt Ihr Gerät sie an – auch wenn die App geschlossen ist.").font(.footnote).foregroundStyle(Color.wMuted)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private func switched(_ want: Bool) {
+        on = want
+        Task {
+            if !want { await PushNews.disable() }
+            else if !(await PushNews.enable()) {
+                on = false
+                nav.toast = "Ohne die Erlaubnis für Mitteilungen kann die App nichts anzeigen."
+            }
+        }
+    }
+}
+
 /// Über die App: wer sie macht, was sie überträgt, unter welcher Lizenz sie steht.
 struct About: View {
     @Environment(Nav.self) private var nav
@@ -181,13 +208,14 @@ struct About: View {
             }
             Text("Diese App zeigt die Inhalte von weyer-eifel.de, der Internetseite des Eifelortes Weyer. Sie ist ein Entwurf zur Vorstellung im Ort; " +
                  "für die Inhalte sind die auf der Internetseite Genannten verantwortlich.")
+            PushToggle()
             SectionTitle("Datenschutz")
             Text("Die App ruft Meldungen, Termine und Seiten direkt von weyer-eifel.de ab und speichert sie auf dem Gerät, damit sie auch ohne Netz lesbar sind. " +
                  "Es gibt kein Konto, keine Werbung und keine Auswertung der Nutzung. Inhalte fremder Dienste (Karten, Videos, Wetter) lädt die App nie von selbst; " +
                  "solche Verweise öffnet erst nach Rückfrage der Browser.\n\n" +
                  "Kamera: nur zum Lesen von QR-Codes, Bilder verlassen das Gerät nicht.\n" +
                  "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
-                 "Mitteilungen: nur für Termine und Abfuhrtage, an die erinnert werden soll; die Erinnerung entsteht auf dem Gerät.\n" +
+                 "Mitteilungen: für Termine und Abfuhrtage, an die erinnert werden soll (die Erinnerung entsteht auf dem Gerät), und – nur wenn oben eingeschaltet – für neue Meldungen. Dafür speichert api.eifel.cloud die Kennung, unter der Apple diesem Gerät Mitteilungen zustellt, sonst nichts; beim Ausschalten wird sie gelöscht.\n" +
                  "Termine, Abfallkalender, Menü, Vereine und die Orte der Karte kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei weyer-eifel.de und Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
                  "Kalender: Ein Termin wird erst nach Bestätigung im Fenster des Systems eingetragen; die App liest den Kalender nicht.")
             SectionTitle("Karte")

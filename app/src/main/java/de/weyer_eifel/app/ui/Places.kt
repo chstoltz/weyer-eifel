@@ -196,7 +196,7 @@ fun About(store: Data, nav: Nav) {
             "solche Verweise öffnet erst nach Rückfrage der Browser.\n\n" +
             "Kamera: nur zum Lesen von QR-Codes, Bilder verlassen das Gerät nicht.\n" +
             "Standort: nur auf Wunsch und nur solange die Karte offen ist; er wird nicht übertragen.\n" +
-            "Mitteilungen: für Termine und Abfuhrtage, an die erinnert werden soll (die Erinnerung entsteht auf dem Gerät), und – nur nach Anmeldung oben – für Neuigkeiten über die gewählte Push-App.\n" +
+            "Mitteilungen: für Termine und Abfuhrtage, an die erinnert werden soll (die Erinnerung entsteht auf dem Gerät), und – nur nach Anmeldung oben – für neue Meldungen. Dafür speichert api.eifel.cloud die Empfangsadresse des Geräts beim gewählten Push-Weg (Google-Dienste oder Push-App), sonst nichts; mit „Abmelden“ wird sie gelöscht.\n" +
             "Termine, Abfallkalender, Menü, Vereine und die Orte der Karte kommen von api.eifel.cloud, einem Dienst des Entwicklers dieser App, der sie einmal am Tag bei weyer-eifel.de und Abfall+ abholt; dabei erfährt dieser Dienst die Internetadresse des Geräts.\n" +
             "Aktualisierung: Die App fragt einmal am Tag bei api.eifel.cloud nach einer neuen Fassung; geladen wird sie von GitHub (github.com), dabei erfährt GitHub die Internetadresse des Geräts.")
         Section("Karte")

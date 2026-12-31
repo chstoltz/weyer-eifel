@@ -6,8 +6,10 @@ import de.weyer_eifel.app.data.ScanTarget
 import de.weyer_eifel.app.data.Site
 import de.weyer_eifel.app.work.Push
 import de.weyer_eifel.app.work.PushNote
+import de.weyer_eifel.app.work.PushTarget
 import de.weyer_eifel.app.work.Updater
 import de.weyer_eifel.app.work.Version
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -92,8 +94,17 @@ class SiteTest {
         assertNull(Push.parse("""{"title":"A","url":"https://example.org/"}""")!!.url)
         assertNull(Push.parse("""{"body":"ohne Titel"}"""))
         assertNull(Push.parse("kein JSON"))
-        assertEquals(listOf("a.b"), Push.options("de.weyer", listOf("a.b", "de.weyer"), ""))
-        assertEquals(listOf("a.b", "de.weyer"), Push.options("de.weyer", listOf("a.b", "de.weyer"), "schluessel"))
+        val key = "B" + "a".repeat(86)
+        assertEquals(key, Push.vapid("""{"app":"weyer","vapid":"$key","kanaele":["meldungen"]}"""))
+        assertNull(Push.vapid("""{"vapid":"zu kurz"}"""))
+        assertNull(Push.vapid("<html>Wartung"))
+        val target = PushTarget("https://push.example.org/abc", "schluessel", "geheimnis")
+        val on = JSONObject(Push.message(target, true))
+        assertEquals(listOf("weyer", "meldungen", "web", target.url, "schluessel", "geheimnis"), listOf("app", "kanal", "art", "adresse", "p256dh", "auth").map { on.getString(it) })
+        val off = JSONObject(Push.message(target, false))
+        assertEquals(false, off.getBoolean("an"))
+        assertEquals(target.url, off.getString("adresse"))
+        assertTrue(!off.has("p256dh") && Site.PUSH.startsWith("https://api.eifel.cloud/"))
     }
 
     @Test fun lageUndEntfernung() {

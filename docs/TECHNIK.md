@@ -75,14 +75,22 @@ Die Erinnerung an die Abfuhr (am Vorabend, 18 Uhr) entsteht auf dem Gerät aus d
 prüft Prüfsumme, Paketname und Signatur und übergibt sie dem Paketinstaller von Android. Geladen wird nur aus dem eigenen Repository.
 Bei GitHub darf die Veröffentlichung deshalb keine Vorabversion sein (`tools/github.sh`). Nach einer Veröffentlichung findet die App die neue Fassung nach dem nächsten Lauf von `cron.php`, sofort mit `php cron.php app` auf dem Server.
 
-## Mitteilungen (vorbereitet)
+## Mitteilungen über neue Meldungen
 
-`work/Push.kt` empfängt über UnifiedPush: eine Push-App wie Sunup oder ntfy oder – eingebaut – die Google-Dienste (FCM ohne
-Firebase-Projekt). Eine Mitteilung ist JSON mit `title`, `body` und `url` (nur Seiten von weyer-eifel.de). Es fehlt der Versender:
-Er liefert den öffentlichen VAPID-Schlüssel (`Push.VAPID`) und nimmt die Empfangsadressen entgegen (`Push.SERVER`). Bis dahin lässt
-sich der Empfang mit ntfy und der „Testadresse“ unter „Über die App“ ausprobieren:
+Versender ist die eigene Schnittstelle (api.eifel.cloud). Sie ist für mehrere Apps gebaut: Jede App hat dort einen Namen (hier `weyer`)
+und Kanäle (hier `meldungen`); die Schlüssel liegen einmal auf dem Server.
 
-    curl -d '{"title":"Test","body":"Hallo Weyer"}' <Testadresse>
+- `cron.php` läuft jede Minute, liest nach Zeitplan (`../conf/config.php`) den RSS-Feed der Internetseite und verschickt je neuem
+  Eintrag eine Mitteilung mit Überschrift, Textanfang und Adresse (`{"title", "body", "url"}`).
+- Anmelden: `POST api.php?was=push` mit `{"app", "kanal", "art", "adresse", …}`; Abmelden mit `"an": false`. Gespeichert wird nur
+  die Adresse des Geräts (mit ihren Schlüsseln).
+- **Android** (`work/Push.kt`): Web Push über UnifiedPush – eingebaut über die Google-Dienste (FCM ohne Firebase-Projekt) oder über
+  eine Push-App wie Sunup oder ntfy. Den öffentlichen Schlüssel des Versenders (VAPID) holt die App bei der Anmeldung
+  (`GET api.php?was=push&app=weyer`); angezeigt wird nur, was für das Gerät verschlüsselt ankam, geöffnet nur Seiten von weyer-eifel.de.
+- **iOS** (`Work/Push.swift`): Zustellung über Apple (APNs). Die Berechtigung `aps-environment` kommt beim Signieren aus dem Profil
+  (`tools/apple.py` schaltet die Fähigkeit „Push Notifications“ der Kennung ein).
+
+Von Hand senden (auf dem Server): `php cron.php senden weyer meldungen "Titel" "Text" [Adresse]`; Zustand: `php cron.php pruefen`.
 
 ## Bauen und veröffentlichen
 

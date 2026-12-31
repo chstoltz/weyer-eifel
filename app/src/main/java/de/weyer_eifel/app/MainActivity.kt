@@ -11,7 +11,10 @@ import androidx.compose.runtime.remember
 import de.weyer_eifel.app.data.Store
 import de.weyer_eifel.app.ui.App
 import de.weyer_eifel.app.ui.WeyerTheme
+import de.weyer_eifel.app.work.Push
 import de.weyer_eifel.app.work.Reminders
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     /** Seite, die eine angetippte Erinnerung öffnen soll. */
@@ -23,7 +26,10 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) link.value = intent?.getStringExtra(Reminders.LINK)
         setContent {
             val store = remember { Store(applicationContext) }
-            LaunchedEffect(Unit) { store.refreshPlaces() }
+            LaunchedEffect(Unit) {
+                store.refreshPlaces()
+                withContext(Dispatchers.IO) { Push.report(applicationContext) }     // falls die Anmeldung für Mitteilungen ohne Netz hängen blieb
+            }
             WeyerTheme { App(store, link.value) { link.value = null } }
         }
     }

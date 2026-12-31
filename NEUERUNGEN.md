@@ -1,12 +1,6 @@
-Neu für Gäste und Einheimische:
+Neu: Mitteilungen über neue Meldungen. Erscheint auf weyer-eifel.de eine Meldung, zeigt das Gerät sie an, auch wenn die App geschlossen ist. Einschalten unter „Service“ → „Über die App“.
 
-- Wanderwege rund um Weyer mit Länge und Gehzeit, eingezeichnet in der Karte
-- Sehenswertes als eigene Kartenebene mit Beschreibung und Route
-- „Anreise und Parken“, Bus mit Haltestellen in der Karte und Anruf beim TaxiBusPlus
-- Geschichte kompakt als Zeittafel, dazu das Wappen
-- Vereine als Liste mit Bild und ihren Terminen
-- Termine: Suche und Monatsübersicht
-- Startseite: die nächsten Termine obenauf
-- Abfallkalender: Erinnerung am Vorabend der Abfuhr (abschaltbar)
+- Android: über die Google-Dienste des Geräts oder eine Push-App wie Sunup oder ntfy
+- iPhone und iPad: über Apple
 
-Behoben: Die Suche nach einer neuen Fassung scheiterte mit „GitHub antwortet mit Fehler 403“. Die App fragt jetzt den eigenen Dienst (api.eifel.cloud).
+Der Dienst der App speichert dafür nur die Empfangsadresse des Geräts; beim Abmelden wird sie gelöscht.
